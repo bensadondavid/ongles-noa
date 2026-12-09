@@ -9,6 +9,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
 
 type Rule = { id: string; date: string; startMin: number; endMin: number };
 type Appointment = {
@@ -16,7 +17,8 @@ type Appointment = {
   date: string;
   startTime: string;
   endTime: string;
-  status: "CONFIRMED";
+  endsAt: string;
+  status: "CONFIRMED" | "CANCELLED";
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -39,6 +41,63 @@ function minToTime(min: number) {
   const h = String(Math.floor(min / 60)).padStart(2, "0");
   const m = String(min % 60).padStart(2, "0");
   return `${h}:${m}`;
+}
+
+function AppointmentCard({
+  appointment,
+  onCancel,
+}: {
+  appointment: Appointment;
+  onCancel?: (id: string) => void;
+}) {
+  const prestations = itemNames(appointment.appointmentItem);
+  const options = itemNames(appointment.appointmentOption);
+  const displayStatus = getAppointmentDisplayStatus(
+    appointment.status,
+    appointment.endsAt,
+    new Date(),
+  );
+
+  return (
+    <li className="rounded-xl border border-amber-300/30 bg-white/10 p-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold">
+            {appointment.startTime} – {appointment.endTime}
+          </p>
+          <p className="text-sm">{appointment.customerName}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${displayStatus.color}`}>
+            {displayStatus.label}
+          </span>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={() => onCancel(appointment.id)}
+              aria-label={`Annuler le rendez-vous de ${appointment.customerName}`}
+            >
+              <Trash2 size={23} />
+            </button>
+          )}
+        </div>
+      </div>
+      {prestations.length > 0 && (
+        <p className="mt-2 text-sm text-white/80">
+          {prestations.join(", ")}
+          {options.length > 0 ? ` · ${options.join(", ")}` : ""}
+        </p>
+      )}
+      <p className="mt-1 text-xs text-white/60">
+        {appointment.customerPhone || appointment.customerEmail}
+      </p>
+      {appointment.message && (
+        <p className="mt-2 rounded-lg bg-black/10 p-2 text-xs text-white/70">
+          {appointment.message}
+        </p>
+      )}
+    </li>
+  );
 }
 
 export default function DashboardAvailability() {
@@ -92,12 +151,17 @@ export default function DashboardAvailability() {
   );
 
   const appointmentDates = useMemo(
-    () => new Set(appointments.map((appointment) => appointment.date)),
+    () => new Set(appointments.filter((appointment) => appointment.status === "CONFIRMED").map((appointment) => appointment.date)),
     [appointments]
   );
 
   const dayAppointments = useMemo(
-    () => appointments.filter((appointment) => appointment.date === selectedKey),
+    () => appointments.filter((appointment) => appointment.date === selectedKey && appointment.status === "CONFIRMED"),
+    [appointments, selectedKey]
+  );
+
+  const cancelledDayAppointments = useMemo(
+    () => appointments.filter((appointment) => appointment.date === selectedKey && appointment.status === "CANCELLED"),
     [appointments, selectedKey]
   );
 
@@ -167,9 +231,11 @@ export default function DashboardAvailability() {
         return toast.error("Erreur dans la suppression du rdv")
       }
       setAppointments((prev) =>
-        prev.filter((appointment) => appointment.id !== id)
+        prev.map((appointment) =>
+          appointment.id === id ? { ...appointment, status: "CANCELLED" } : appointment
+        )
       );
-      toast.success('Rdv supprimé')
+      toast.success('Rendez-vous annulé')
     }
     catch{
       toast.error("Erreur dans la suppression du rdv");
@@ -291,46 +357,32 @@ export default function DashboardAvailability() {
                 </p>
               ) : (
                 <ul className="flex flex-col gap-3">
-                  {dayAppointments.map((appointment) => {
-                    const prestations = itemNames(appointment.appointmentItem);
-                    const options = itemNames(appointment.appointmentOption);
+                  {dayAppointments.map((appointment) => (
+                    <AppointmentCard
+                      key={appointment.id}
+                      appointment={appointment}
+                      onCancel={deleteAppointment}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
 
-                    return (
-                      <li
-                        key={appointment.id}
-                        className="rounded-xl border border-amber-300/30 bg-white/10 p-3"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <p className="font-semibold">
-                              {appointment.startTime} – {appointment.endTime}
-                            </p>
-                            <p className="text-sm">{appointment.customerName}</p>
-                          </div>
-                          <div className="flex flex-row gap-2 items-center justify-center">
-                            <span className="rounded-full bg-white/10 px-2 py-1 text-[11px]">
-                              {appointment.status}
-                            </span>
-                            <button className="" onClick={()=>deleteAppointment(appointment.id)}><Trash2 size={23}/></button>
-                          </div>
-                        </div>
-                        {prestations.length > 0 && (
-                          <p className="mt-2 text-sm text-white/80">
-                            {prestations.join(", ")}
-                            {options.length > 0 ? ` · ${options.join(", ")}` : ""}
-                          </p>
-                        )}
-                        <p className="mt-1 text-xs text-white/60">
-                          {appointment.customerPhone || appointment.customerEmail}
-                        </p>
-                        {appointment.message && (
-                          <p className="mt-2 rounded-lg bg-black/10 p-2 text-xs text-white/70">
-                            {appointment.message}
-                          </p>
-                        )}
-                      </li>
-                    );
-                  })}
+            <div className="mt-6 border-t border-white/15 pt-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-primary text-base">Rendez-vous annulés</h3>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white/70">
+                  {cancelledDayAppointments.length}
+                </span>
+              </div>
+
+              {cancelledDayAppointments.length === 0 ? (
+                <p className="text-sm text-white/60">Aucun rendez-vous annulé pour ce jour.</p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {cancelledDayAppointments.map((appointment) => (
+                    <AppointmentCard key={appointment.id} appointment={appointment} />
+                  ))}
                 </ul>
               )}
             </div>

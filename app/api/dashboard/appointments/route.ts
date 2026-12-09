@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   const appointments = await prisma.appointment.findMany({
     where: {
       startsAt: { gte: monthStart, lt: nextMonthStart },
-      status: "CONFIRMED",
+      status: { in: ["CONFIRMED", "CANCELLED"] },
     },
     orderBy: { startsAt: "asc" },
     select: {
