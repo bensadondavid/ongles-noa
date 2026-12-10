@@ -10,6 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
+import { AdminAppointmentForm } from "@/components/pages/AdminAppointmentForm";
+
+type AdminUser = { id: string; name: string; email: string; phone: string | null };
+type CatalogItem = { id: string; name: string; price: number };
 
 type Rule = { id: string; date: string; startMin: number; endMin: number };
 type Appointment = {
@@ -100,7 +104,13 @@ function AppointmentCard({
   );
 }
 
-export default function DashboardAvailability() {
+export default function DashboardAvailability({
+  users, services, options,
+}: {
+  users: AdminUser[];
+  services: CatalogItem[];
+  options: CatalogItem[];
+}) {
   const [month, setMonth] = useState(() => new Date());
   const [rules, setRules] = useState<Rule[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -109,6 +119,7 @@ export default function DashboardAvailability() {
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("18:00");
   const [saving, setSaving] = useState(false);
+  const [reloadIndex, setReloadIndex] = useState(0);
 
   const selectedKey = format(selectedDate, "yyyy-MM-dd");
 
@@ -135,7 +146,7 @@ export default function DashboardAvailability() {
       }
     };
     fetchMonth();
-  }, [month]);
+  }, [month, reloadIndex]);
 
   const openDates = useMemo(
     () => new Set(rules.map((r) => r.date)),
@@ -346,9 +357,18 @@ export default function DashboardAvailability() {
             <div className="mt-6 border-t border-white/15 pt-5">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-primary text-base">Rendez-vous</h3>
-                <span className="rounded-full bg-pink-300 px-2.5 py-1 text-xs font-bold text-border">
-                  {dayAppointments.length}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-pink-300 px-2.5 py-1 text-xs font-bold text-border">
+                    {dayAppointments.length}
+                  </span>
+                  <AdminAppointmentForm
+                    date={selectedKey}
+                    users={users}
+                    services={services}
+                    options={options}
+                    onCreated={() => setReloadIndex((index) => index + 1)}
+                  />
+                </div>
               </div>
 
               {dayAppointments.length === 0 ? (

@@ -7,6 +7,7 @@ import {
   Calculator,
   Sparkles,
   MessageCircle,
+  TrendingUp,
 } from "lucide-react";
 import {
   Sidebar,
@@ -47,6 +48,11 @@ export function AppSidebarDashboard() {
                 </NavLinkDashboard>
               </SidebarMenuItem>
                <SidebarMenuItem>
+                <NavLinkDashboard href="/dashboard/revenue" icon={TrendingUp}>
+                  Chiffre d’affaires
+                </NavLinkDashboard>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <NavLinkDashboard href="/dashboard/calculator" icon={Calculator}>
                 Calculateur
                 </NavLinkDashboard>

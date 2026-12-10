@@ -20,19 +20,19 @@ enum ROLE {
 }
 
 model User {
-  id               String        @id
-  name             String
-  email            String
-  emailVerified    Boolean       @default(false)
-  image            String?
-  phone            String?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  twoFactorEnabled Boolean?      @default(false)
-  role             ROLE          @default(CLIENT)
-  sessions         Session[]
-  accounts         Account[]
-  appointments     Appointment[]
+  id                String             @id
+  name              String
+  email             String
+  emailVerified     Boolean            @default(false)
+  image             String?
+  phone             String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  twoFactorEnabled  Boolean?           @default(false)
+  role              ROLE               @default(CLIENT)
+  sessions          Session[]
+  accounts          Account[]
+  appointments      Appointment[]
   pushSubscriptions PushSubscription[]
 
   @@unique([email])
@@ -136,7 +136,9 @@ enum Locale {
 
 model Appointment {
   id       String   @id @default(cuid())
-  userId   String
+  // Une réservation créée par l'admin peut concerner une cliente sans compte.
+  // Les coordonnées ci-dessous restent le contact de référence du rendez-vous.
+  userId   String?
   startsAt DateTime
   endsAt   DateTime
   message  String?
@@ -154,7 +156,7 @@ model Appointment {
   appointmentItem   Json
   appointmentOption Json?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

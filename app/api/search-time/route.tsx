@@ -54,14 +54,6 @@ export async function POST(req: NextRequest) {
 
     // Instant "maintenant" en Israël pour filtrer les créneaux déjà passés
     const nowUtc = new Date();
-    const nowIsrael = toZonedTime(nowUtc, TIME_ZONE);
-    const isToday =
-      nowIsrael.getFullYear() === year &&
-      nowIsrael.getMonth() === month &&
-      nowIsrael.getDate() === day;
-      if(isToday){
-        return NextResponse.json({ availableHours: [] });
-      }
 
     // Convertit un "minutes depuis minuit" (heure locale Israël) en instant réel
     const minToInstant = (min: number) =>
@@ -82,6 +74,7 @@ export async function POST(req: NextRequest) {
         // 3. Conflit avec un rendez-vous existant — comparaison d'instants (DST-safe)
         const candidateStart = minToInstant(start);
         const candidateEnd = minToInstant(start + duration); 
+        if (candidateStart <= nowUtc) continue;
 
         const hasConflict = appointments.some(
           (appt) =>

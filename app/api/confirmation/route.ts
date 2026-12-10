@@ -7,6 +7,8 @@ import { isSlotAvailable } from "@/lib/booking/is-slot-available";
 import { scheduleAppointmentReminder } from "@/lib/inngest/reminders";
 import { normalizePhoneNumber, supportedPhoneCountries } from "@/lib/phone";
 import { sendNewAppointmentPush } from "@/lib/push/admin-push";
+import { snapshotAppointmentItems } from "@/lib/booking/appointment-pricing";
+import { Prisma } from "@/lib/data/prisma/client";
 
 const prestationSchema = z.object({
   name: z.string().min(1),
@@ -55,6 +57,15 @@ export async function POST(req: NextRequest) {
         );
       }
     const { date, time, prestations, options, message, tel, phoneCountry, locale } = result.data;
+
+    // Conserver les tarifs du catalogue au moment de la réservation. Les anciens
+    // rendez-vous sans prix seront estimés avec les tarifs actuels dans l'admin.
+    const [serviceCatalog, optionCatalog] = await Promise.all([
+      prisma.prestations.findMany({ select: { name: true, price: true } }),
+      prisma.options.findMany({ select: { name: true, price: true } }),
+    ]);
+    const pricedPrestations = snapshotAppointmentItems(prestations, serviceCatalog, "prestations");
+    const pricedOptions = snapshotAppointmentItems(options, optionCatalog, "options");
 
     let customerPhone: string;
     try {
@@ -134,8 +145,8 @@ const startDateTime = DateTime.fromObject(
         return tx.appointment.create({
           data: {
             userId: user.id,
-            appointmentItem: prestations,
-            appointmentOption: options ,
+            appointmentItem: pricedPrestations,
+            appointmentOption: pricedOptions,
             startsAt,
             endsAt,
             message,
@@ -175,8 +186,8 @@ const startDateTime = DateTime.fromObject(
     );
   } catch (error) {
       if (
-        error instanceof Error &&
-        error.message === "SLOT_ALREADY_BOOKED"
+        (error instanceof Error && error.message === "SLOT_ALREADY_BOOKED") ||
+        (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034")
       ) {
         return NextResponse.json(
           { error: "Ce créneau vient d'être réservé" },
