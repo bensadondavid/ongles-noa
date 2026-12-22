@@ -105,11 +105,12 @@ function AppointmentCard({
 }
 
 export default function DashboardAvailability({
-  users, services, options,
+  users, services, options, bookingUserId,
 }: {
   users: AdminUser[];
   services: CatalogItem[];
   options: CatalogItem[];
+  bookingUserId?: string;
 }) {
   const [month, setMonth] = useState(() => new Date());
   const [rules, setRules] = useState<Rule[]>([]);
@@ -362,11 +363,20 @@ export default function DashboardAvailability({
                     {dayAppointments.length}
                   </span>
                   <AdminAppointmentForm
+                    key={bookingUserId ?? "calendar"}
                     date={selectedKey}
                     users={users}
                     services={services}
                     options={options}
-                    onCreated={() => setReloadIndex((index) => index + 1)}
+                    initialUserId={bookingUserId}
+                    initialOpen={Boolean(bookingUserId)}
+                    allowDateSelection={Boolean(bookingUserId)}
+                    onCreated={(createdDate) => {
+                      const createdDay = new Date(`${createdDate}T12:00:00`);
+                      setSelectedDate(createdDay);
+                      setMonth(createdDay);
+                      setReloadIndex((index) => index + 1);
+                    }}
                   />
                 </div>
               </div>

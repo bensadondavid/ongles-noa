@@ -10,6 +10,8 @@ import { sendNewAppointmentPush } from "@/lib/push/admin-push";
 import { snapshotAppointmentItems } from "@/lib/booking/appointment-pricing";
 import { Prisma } from "@/lib/data/prisma/client";
 
+const MAX_UPCOMING_APPOINTMENTS = 5;
+
 const prestationSchema = z.object({
   name: z.string().min(1),
 });
@@ -124,8 +126,22 @@ const startDateTime = DateTime.fromObject(
     );
 
 
-   const newAppointment = await prisma.$transaction(
+   const createAppointment = () => prisma.$transaction(
       async (tx) => {
+        // Serialize bookings for one account so concurrent requests cannot exceed the limit.
+        await tx.$queryRaw`SELECT id FROM "user" WHERE id = ${user.id} FOR UPDATE`;
+
+        const upcomingCount = await tx.appointment.count({
+          where: {
+            userId: user.id,
+            status: { in: ["PENDING", "CONFIRMED"] },
+            endsAt: { gt: new Date() },
+          },
+        });
+        if (upcomingCount >= MAX_UPCOMING_APPOINTMENTS) {
+          throw new Error("APPOINTMENT_LIMIT_REACHED");
+        }
+
         const conflictingAppointment = await tx.appointment.findFirst({
           where: {
             startsAt: {
@@ -163,6 +179,18 @@ const startDateTime = DateTime.fromObject(
       }
     );
 
+    let newAppointment: Awaited<ReturnType<typeof createAppointment>>;
+    try {
+      newAppointment = await createAppointment();
+    } catch (error) {
+      // A concurrent Serializable transaction may abort after waiting for the user lock.
+      // Retry once to return the actual limit or slot error to the customer.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034")) {
+        throw error;
+      }
+      newAppointment = await createAppointment();
+    }
+
     try {
       await scheduleAppointmentReminder(newAppointment.id);
     } catch (error) {
@@ -185,6 +213,12 @@ const startDateTime = DateTime.fromObject(
       { status: 201 }
     );
   } catch (error) {
+      if (error instanceof Error && error.message === "APPOINTMENT_LIMIT_REACHED") {
+        return NextResponse.json(
+          { error: "APPOINTMENT_LIMIT_REACHED" },
+          { status: 409 }
+        );
+      }
       if (
         (error instanceof Error && error.message === "SLOT_ALREADY_BOOKED") ||
         (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034")

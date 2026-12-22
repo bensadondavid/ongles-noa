@@ -139,6 +139,8 @@
     "previous": "Precedent",
     "message": "Message",
     "error": "Une erreur est survenue, veuillez réessayer",
+    "appointment_limit": "Vous avez déjà 5 rendez-vous à venir. Annulez-en un pour pouvoir en réserver un autre.",
+    "view_appointments": "Mes rendez-vous",
     "tel": "Téléphone",
     "phone_country": "Indicatif du pays",
     "error_tel": "Veuillez rentrer un numéro de téléphone"

@@ -13,20 +13,24 @@ import {
 type User = { id: string; name: string; email: string; phone: string | null };
 type CatalogItem = { id: string; name: string; price: number };
 
-export function AdminAppointmentForm({ date, users, services, options, onCreated }: {
+export function AdminAppointmentForm({ date, users, services, options, onCreated, initialUserId, initialOpen = false, allowDateSelection = false }: {
   date: string;
   users: User[];
   services: CatalogItem[];
   options: CatalogItem[];
-  onCreated: () => void;
+  onCreated: (createdDate: string) => void;
+  initialUserId?: string;
+  initialOpen?: boolean;
+  allowDateSelection?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [customerKind, setCustomerKind] = useState<"registered" | "guest">("registered");
-  const [userId, setUserId] = useState("");
+  const [userId, setUserId] = useState(initialUserId ?? "");
+  const [bookingDate, setBookingDate] = useState("");
   const [userQuery, setUserQuery] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(users.find((user) => user.id === initialUserId)?.phone ?? "");
   const [phoneCountry, setPhoneCountry] = useState<"IL" | "FR">("IL");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [optionIds, setOptionIds] = useState<string[]>([]);
@@ -36,9 +40,10 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
   const [availabilityRevision, setAvailabilityRevision] = useState(0);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const selectedDate = allowDateSelection ? bookingDate : date;
 
   useEffect(() => {
-    if (!open || serviceIds.length === 0) return;
+    if (!open || !selectedDate || serviceIds.length === 0) return;
     const controller = new AbortController();
     const load = async () => {
       setLoadingHours(true);
@@ -48,7 +53,7 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
         const response = await fetch("/api/search-time", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dateStore: date, prestaLength: serviceIds.length }),
+          body: JSON.stringify({ dateStore: selectedDate, prestaLength: serviceIds.length }),
           signal: controller.signal,
         });
         if (!response.ok) throw new Error();
@@ -62,7 +67,7 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
     };
     load();
     return () => controller.abort();
-  }, [open, date, serviceIds, availabilityRevision]);
+  }, [open, selectedDate, serviceIds, availabilityRevision]);
 
   const selectedUser = users.find((user) => user.id === userId);
   const filteredUsers = userQuery.trim()
@@ -71,9 +76,9 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
   const selectedServices = services.filter((service) => serviceIds.includes(service.id));
   const selectedOptions = options.filter((option) => optionIds.includes(option.id));
   const total = [...selectedServices, ...selectedOptions].reduce((sum, item) => sum + item.price, 0);
-  const dateLabel = new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", {
+  const dateLabel = selectedDate ? new Date(`${selectedDate}T12:00:00Z`).toLocaleDateString("fr-FR", {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  });
+  }) : "Choisissez une date";
 
   const toggle = (id: string, current: string[], set: (value: string[]) => void) => {
     set(current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -81,8 +86,8 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!time || serviceIds.length === 0) {
-      toast.error("Sélectionnez une prestation et une heure disponible");
+    if (!selectedDate || !time || serviceIds.length === 0) {
+      toast.error("Sélectionnez une date, une prestation et une heure disponible");
       return;
     }
     setSaving(true);
@@ -91,7 +96,7 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          date, time, serviceIds, optionIds, phone, phoneCountry, message,
+          date: selectedDate, time, serviceIds, optionIds, phone, phoneCountry, message,
           customer: customerKind === "registered"
             ? { kind: "registered", userId }
             : { kind: "guest", name, email },
@@ -109,13 +114,14 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
       setServiceIds([]);
       setOptionIds([]);
       setMessage("");
-      setUserId("");
+      setUserId(initialUserId ?? "");
       setUserQuery("");
       setName("");
       setEmail("");
-      setPhone("");
+      setPhone(users.find((user) => user.id === initialUserId)?.phone ?? "");
+      setBookingDate("");
       setCustomerKind("registered");
-      onCreated();
+      onCreated(selectedDate);
     } catch {
       toast.error("Impossible de créer le rendez-vous");
     } finally {
@@ -136,6 +142,20 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
           <DialogDescription className="mt-1 text-sm font-medium capitalize text-white/75">{dateLabel}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-6 p-5 sm:p-6">
+          {allowDateSelection && (
+            <div>
+              <Label htmlFor="booking-date" className="mb-2 text-white/85">Date du rendez-vous</Label>
+              <Input
+                id="booking-date"
+                type="date"
+                required
+                min={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" })}
+                value={bookingDate}
+                onChange={(event) => setBookingDate(event.target.value)}
+                className="h-11 border-white/25 bg-white/10 text-white"
+              />
+            </div>
+          )}
           <section className="space-y-4">
             <SectionTitle number="1" title="Cliente" />
             <div className="grid grid-cols-2 gap-2 rounded-xl bg-white/5 p-1">
@@ -189,7 +209,7 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
               <p className="text-xl font-bold tabular-nums">{total} ₪</p>
             </div>
           </div>
-          <Button type="submit" disabled={saving || loadingHours || serviceIds.length === 0 || !time || (customerKind === "registered" && !userId)} className="h-11 w-full bg-amber-200 font-bold text-[#211b1b] hover:bg-amber-100">{saving ? "Création…" : "Confirmer le rendez-vous"}</Button>
+          <Button type="submit" disabled={saving || loadingHours || !selectedDate || serviceIds.length === 0 || !time || (customerKind === "registered" && !userId)} className="h-11 w-full bg-amber-200 font-bold text-[#211b1b] hover:bg-amber-100">{saving ? "Création…" : "Confirmer le rendez-vous"}</Button>
         </form>
       </DialogContent>
     </Dialog>

@@ -76,7 +76,17 @@ export default function ConfirmationPage({phone}: {phone: string}) {
         }),
       });
       if (!response.ok) {
-        setIsLoading(false)
+        if (response.status === 409) {
+          const data = await response.json().catch(() => null);
+          if (data?.error === "APPOINTMENT_LIMIT_REACHED") {
+            return toast.error(t("appointment_limit"), {
+              action: {
+                label: t("view_appointments"),
+                onClick: () => router.push("/appointments"),
+              },
+            });
+          }
+        }
         return toast.error(t("error"));
       }
       reset()

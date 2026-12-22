@@ -139,6 +139,8 @@
     "previous": "Previous",
     "message": "Message",
     "error": "Something went wrong. Please try again.",
+    "appointment_limit": "You already have 5 upcoming appointments. Cancel one before booking another.",
+    "view_appointments": "My appointments",
     "tel": "Phone number",
     "phone_country": "Country calling code",
     "error_tel": "Please enter a phone number"

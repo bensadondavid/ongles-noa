@@ -86,6 +86,8 @@ model Account {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  // A provider account must resolve to exactly one local user during sign-in.
+  @@unique([providerId, accountId])
   @@map("account")
 }
 
