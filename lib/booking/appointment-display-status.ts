@@ -13,10 +13,9 @@ export function getAppointmentDisplayStatus(
   endsAt: Date | string,
   now: Date,
 ) {
-  // "Effectué" est déduit de l'heure de fin ; aucun statut métier distinct n'est enregistré.
-  if (status === "CONFIRMED" && new Date(endsAt).getTime() <= now.getTime()) {
-    return displayStatuses.COMPLETED;
-  }
-
-  return displayStatuses[status];
+  // Completion is inferred for display only. The stored status remains CONFIRMED.
+  const key = status === "CONFIRMED" && new Date(endsAt).getTime() <= now.getTime()
+    ? "COMPLETED"
+    : status;
+  return { key, ...displayStatuses[key] };
 }

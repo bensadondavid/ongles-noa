@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Calendar } from "@/components/ui/calendar";
+import { blackgold } from "@/lib/fonts/fonts";
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
+import { SLOT_MIN, TIME_ZONE, type Schedule } from "@/lib/booking/admin-schedule";
 import { AdminAppointmentForm } from "@/components/pages/AdminAppointmentForm";
 
 type AdminUser = { id: string; name: string; email: string; phone: string | null };
@@ -47,6 +49,15 @@ function minToTime(min: number) {
   return `${h}:${m}`;
 }
 
+function TimeRange({ start, end }: { start: string; end: string }) {
+  return (
+    <span className="flex w-14 shrink-0 flex-col gap-1 border-r border-border/40 text-left tabular-nums">
+      <strong className="text-sm">{start}</strong>
+      <span className="text-xs text-[#6f574e]">{end}</span>
+    </span>
+  );
+}
+
 function AppointmentCard({
   appointment,
   onCancel,
@@ -63,43 +74,33 @@ function AppointmentCard({
   );
 
   return (
-    <li className="rounded-xl border border-amber-300/30 bg-white/10 p-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-semibold">
-            {appointment.startTime} – {appointment.endTime}
-          </p>
-          <p className="text-sm">{appointment.customerName}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${displayStatus.color}`}>
-            {displayStatus.label}
+    <li className="wrap-anywhere">
+      <details className="group">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+          <TimeRange start={appointment.startTime} end={appointment.endTime} />
+          <span className="min-w-0 flex-1 text-sm font-semibold">
+            {appointment.customerName}
+            <span className={`mt-1 block text-xs font-bold ${displayStatus.key === "COMPLETED" ? "text-[#365e9a]" : displayStatus.key === "CANCELLED" ? "text-[#963e50]" : "text-[#356754]"}`}>
+              {displayStatus.label}
+            </span>
           </span>
+          <span className="sr-only">Voir le RDV</span>
+          <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="mb-3 rounded-xl bg-background/20 p-3 text-sm">
+          {prestations.length > 0 && (
+            <p>{prestations.join(", ")}{options.length > 0 ? ` · ${options.join(", ")}` : ""}</p>
+          )}
+          <p className="mt-1">{appointment.customerPhone || appointment.customerEmail}</p>
           {onCancel && (
-            <button
-              type="button"
-              onClick={() => onCancel(appointment.id)}
-              aria-label={`Annuler le rendez-vous de ${appointment.customerName}`}
-            >
-              <Trash2 size={23} />
+            <button type="button" onClick={() => onCancel(appointment.id)}
+              className="mt-2 flex min-h-10 items-center gap-2 text-xs font-semibold text-[#963e50]">
+              <Trash2 size={15} /> Annuler le rendez-vous
             </button>
           )}
+          {appointment.message && <p className="mt-2">{appointment.message}</p>}
         </div>
-      </div>
-      {prestations.length > 0 && (
-        <p className="mt-2 text-sm text-white/80">
-          {prestations.join(", ")}
-          {options.length > 0 ? ` · ${options.join(", ")}` : ""}
-        </p>
-      )}
-      <p className="mt-1 text-xs text-white/60">
-        {appointment.customerPhone || appointment.customerEmail}
-      </p>
-      {appointment.message && (
-        <p className="mt-2 rounded-lg bg-black/10 p-2 text-xs text-white/70">
-          {appointment.message}
-        </p>
-      )}
+      </details>
     </li>
   );
 }
@@ -112,11 +113,15 @@ export default function DashboardAvailability({
   options: CatalogItem[];
   bookingUserId?: string;
 }) {
-  const [month, setMonth] = useState(() => new Date());
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+  const [month, setMonth] = useState(() => new Date(today + "T12:00:00"));
   const [rules, setRules] = useState<Rule[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [schedule, setSchedule] = useState<Schedule>({});
+  const [bookingTime, setBookingTime] = useState("");
+  const [selectedDate, setSelectedDate] = useState(month);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("18:00");
   const [saving, setSaving] = useState(false);
@@ -125,34 +130,39 @@ export default function DashboardAvailability({
   const selectedKey = format(selectedDate, "yyyy-MM-dd");
 
   useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
     const fetchMonth = async () => {
       setLoading(true);
+      setFailed(false);
       try {
         const monthKey = format(month, "yyyy-MM");
-        const [availabilityRes, appointmentsRes] = await Promise.all([
-          fetch(`/api/dashboard/availability?month=${monthKey}`),
-          fetch(`/api/dashboard/appointments?month=${monthKey}`),
+        const [availabilityRes, appointmentsRes, scheduleRes] = await Promise.all([
+          fetch(`/api/dashboard/availability?month=${monthKey}`, { signal }),
+          fetch(`/api/dashboard/appointments?month=${monthKey}`, { signal }),
+          fetch("/api/dashboard/manual-appointments", { signal, cache: "no-store" }),
         ]);
-        if (!availabilityRes.ok || !appointmentsRes.ok) throw new Error();
-        const [availabilityData, appointmentsData] = await Promise.all([
+        if (!availabilityRes.ok || !appointmentsRes.ok || !scheduleRes.ok) throw new Error();
+        const [availabilityData, appointmentsData, days] = await Promise.all([
           availabilityRes.json(),
           appointmentsRes.json(),
+          scheduleRes.json(),
         ]);
+        if (signal.aborted) return;
+        setSchedule(days);
         setRules(availabilityData.rules);
         setAppointments(appointmentsData.appointments);
       } catch {
+        if (signal.aborted) return;
+        setFailed(true);
         toast.error("Impossible de charger le calendrier");
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
     fetchMonth();
+    return () => controller.abort();
   }, [month, reloadIndex]);
-
-  const openDates = useMemo(
-    () => new Set(rules.map((r) => r.date)),
-    [rules]
-  );
 
   const dayRules = useMemo(
     () =>
@@ -160,11 +170,6 @@ export default function DashboardAvailability({
         .filter((r) => r.date === selectedKey)
         .sort((a, b) => a.startMin - b.startMin),
     [rules, selectedKey]
-  );
-
-  const appointmentDates = useMemo(
-    () => new Set(appointments.filter((appointment) => appointment.status === "CONFIRMED").map((appointment) => appointment.date)),
-    [appointments]
   );
 
   const dayAppointments = useMemo(
@@ -177,7 +182,23 @@ export default function DashboardAvailability({
     [appointments, selectedKey]
   );
 
+  const completed = new Map<string, number>();
+  const now = new Date();
+  for (const appointment of appointments) {
+    if (getAppointmentDisplayStatus(appointment.status, appointment.endsAt, now).key === "COMPLETED") {
+      completed.set(appointment.date, (completed.get(appointment.date) ?? 0) + 1);
+    }
+  }
   const isOpen = dayRules.length > 0;
+  const day = schedule[selectedKey];
+  const slots = day?.slots ?? [];
+  const client = users.find(user => user.id === bookingUserId);
+  const timeline = [
+    ...dayAppointments.map(appointment => ({ time: appointment.startTime, appointment })),
+    ...slots.map(slot => ({ time: slot.time, slot })),
+    // The monthly list only includes confirmed and cancelled appointments.
+    ...(day?.bookings ?? []).filter(b => b.status !== "CONFIRMED").map(booking => ({ time: booking.start, booking })),
+  ].sort((a, b) => a.time.localeCompare(b.time));
 
   const addPlage = async () => {
     if (startTime >= endTime) {
@@ -196,7 +217,7 @@ export default function DashboardAvailability({
         toast.error(data.error ?? "Erreur lors de l'ajout");
         return;
       }
-      setRules((prev) => [...prev, data.rule]);
+      setReloadIndex(index => index + 1);
       toast.success("Plage horaire ajoutée");
     } catch {
       toast.error("Erreur lors de l'ajout");
@@ -211,7 +232,7 @@ export default function DashboardAvailability({
         method: "DELETE",
       });
       if (!res.ok) throw new Error();
-      setRules((prev) => prev.filter((r) => r.id !== id));
+      setReloadIndex(index => index + 1);
       toast.success("Plage horaire supprimée");
     } catch {
       toast.error("Erreur lors de la suppression");
@@ -225,7 +246,7 @@ export default function DashboardAvailability({
         { method: "DELETE" }
       );
       if (!res.ok) throw new Error();
-      setRules((prev) => prev.filter((r) => r.date !== selectedKey));
+      setReloadIndex(index => index + 1);
       toast.success("Journée fermée");
     } catch {
       toast.error("Erreur lors de la fermeture");
@@ -242,11 +263,7 @@ export default function DashboardAvailability({
       if(!response.ok){
         return toast.error("Erreur dans la suppression du rdv")
       }
-      setAppointments((prev) =>
-        prev.map((appointment) =>
-          appointment.id === id ? { ...appointment, status: "CANCELLED" } : appointment
-        )
-      );
+      setReloadIndex(index => index + 1);
       toast.success('Rendez-vous annulé')
     }
     catch{
@@ -255,169 +272,212 @@ export default function DashboardAvailability({
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6 pt-15 md:flex-row md:items-start">
-      <Calendar
-        dir="ltr"
-        mode="single"
-        locale={fr}
-        month={month}
-        onMonthChange={setMonth}
-        selected={selectedDate}
-        onSelect={(date) => date && setSelectedDate(date)}
-        modifiers={{
-          open: (date) => openDates.has(format(date, "yyyy-MM-dd")),
-          booked: (date) => appointmentDates.has(format(date, "yyyy-MM-dd")),
-        }}
-        modifiersClassNames={{
-          open: "after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full after:bg-white",
-          booked: "before:absolute before:right-1 before:top-1 before:size-2 before:rounded-full before:bg-pink-300 before:ring-2 before:ring-border",
-        }}
-        className="rounded-3xl bg-border p-4 text-white font-bold [--cell-size:2.5rem]"
-      />
-
-      <div className="flex-1 rounded-3xl bg-border p-6 text-white">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-primary text-lg capitalize">
-            {format(selectedDate, "EEEE d MMMM yyyy", { locale: fr })}
-          </h2>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              isOpen ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-white/60"
-            }`}
-          >
-            {isOpen ? "Ouvert" : "Fermé"}
-          </span>
+    <div className="mx-auto w-full max-w-5xl px-3 pt-12 pb-8 font-primary font-bold text-white sm:px-6">
+      <h1 className={`${blackgold.className} mb-5 text-center text-[46px] leading-none font-normal text-shadow-[4px_6px_8px_rgba(0,0,0,0.35)] sm:mb-8 sm:text-[58px]`}>
+        Planning
+      </h1>
+      <div className="flex flex-col gap-4 sm:gap-6 md:flex-row md:items-start">
+        <div className="mx-auto flex w-full max-w-[21rem] flex-col gap-3 rounded-3xl border border-white/25 bg-border pb-4 shadow-[0_18px_45px_rgba(90,65,55,0.12)]">
+          <Calendar
+            dir="ltr"
+            mode="single"
+            locale={fr}
+            month={month}
+            onMonthChange={nextMonth => {
+              setMonth(nextMonth);
+              setSelectedDate(nextMonth);
+            }}
+            selected={selectedDate}
+            onSelect={(date) => date && setSelectedDate(date)}
+            today={new Date(today + "T12:00:00")}
+            classNames={{
+              month_grid: "w-full table-fixed",
+              month: "flex w-full flex-col gap-3",
+              weekday: "flex-1 text-sm font-bold capitalize text-white",
+              week: "mt-1 flex w-full",
+              today: "rounded-xl ring-1 ring-inset ring-white/60",
+              caption_label: "font-primary text-xl font-bold capitalize",
+              outside: "opacity-25",
+            }}
+            components={{
+              DayButton: props => {
+                const key = format(props.day.date, "yyyy-MM-dd");
+                const entry = schedule[key];
+                const free = entry?.slots.length ?? 0;
+                const done = completed.get(key) ?? 0;
+                const show = !loading && !failed && !props.modifiers.outside;
+                const past = key < today;
+                const label = past ? `${done} effectué(s)` : free ? `${free} créneau(x) libre(s)` : entry?.open ? "complet" : "fermé";
+                return (
+                  <CalendarDayButton {...props} locale={fr}
+                    aria-label={show ? `${props["aria-label"]}, ${label}` : props["aria-label"]}
+                    className="gap-0 rounded-xl text-sm font-bold text-white hover:bg-white/15 data-[selected-single=true]:bg-white data-[selected-single=true]:text-[#6f574e]">
+                    {props.children}
+                    <span aria-hidden className="flex h-3 items-center gap-0.5 font-sans opacity-100!">
+                      {show && done > 0 && <span className="rounded-full bg-[#365e9a] px-1 text-[10px] leading-3 text-white">{done}</span>}
+                      {show && !past && (free ? (
+                        <span className="rounded-full bg-[#356754] px-1 text-[10px] leading-3 text-white">{free}</span>
+                      ) : (
+                        <span className={`rounded-full ${entry?.open ? "size-1.5 bg-[#963e50]" : "size-1 bg-current opacity-60"}`} />
+                      ))}
+                    </span>
+                  </CalendarDayButton>
+                );
+              },
+            }}
+            className="w-full rounded-3xl bg-transparent p-3 pb-0 text-white [--cell-size:min(2.5rem,calc((100vw-3.25rem)/7))]"
+          />
+          <div className="mx-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/25 pt-3 text-xs sm:gap-x-3">
+            <span><i className="inline-block size-2 rounded-full bg-[#356754]" /> Libre</span>
+            <span><i className="inline-block size-2 rounded-full bg-[#365e9a]" /> Effectué</span>
+            <span><i className="inline-block size-2 rounded-full bg-[#963e50]" /> Complet</span>
+            <span><i className="inline-block size-1.5 rounded-full bg-white/60" /> Fermé</span>
+          </div>
+          {client && <p className="mx-3 rounded-2xl bg-white/90 px-3 py-2 text-center text-sm text-[#4f3b34] wrap-anywhere">Réservation pour {client.name}</p>}
+          {bookingTime && (
+            <AdminAppointmentForm
+              date={selectedKey}
+              initialTime={bookingTime}
+              users={users}
+              services={services}
+              options={options}
+              initialUserId={bookingUserId}
+              schedule={loading || failed ? {} : schedule}
+              onClose={() => setBookingTime("")}
+              onConflict={() => setReloadIndex(index => index + 1)}
+              onCreated={(createdDate) => {
+                setBookingTime("");
+                const createdDay = new Date(`${createdDate}T12:00:00`);
+                setSelectedDate(createdDay);
+                setMonth(createdDay);
+                setReloadIndex(index => index + 1);
+              }}
+            />
+          )}
         </div>
-
-        {loading ? (
-          <p className="text-sm text-white/60">Chargement...</p>
-        ) : (
-          <>
-            <ul className="mb-4 flex flex-col gap-2">
-              {dayRules.length === 0 && (
-                <li className="text-sm text-white/60">
-                  Aucune plage horaire pour ce jour.
-                </li>
-              )}
-              {dayRules.map((rule) => (
-                <li
-                  key={rule.id}
-                  className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2"
-                >
-                  <span>
-                    {minToTime(rule.startMin)} – {minToTime(rule.endMin)}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => deletePlage(rule.id)}
-                    aria-label="Supprimer la plage"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mb-4 flex flex-wrap items-end gap-3">
-              <div>
-                <Label htmlFor="startTime" className="mb-1 block text-xs text-white/60">
-                  Début
-                </Label>
-                <Input
-                  id="startTime"
-                  type="time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="w-28 text-white"
-                />
-              </div>
-              <div>
-                <Label htmlFor="endTime" className="mb-1 block text-xs text-white/60">
-                  Fin
-                </Label>
-                <Input
-                  id="endTime"
-                  type="time"
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
-                  className="w-28 text-white"
-                />
-              </div>
-              <Button onClick={addPlage} disabled={saving}>
-                Ajouter la plage
-              </Button>
-            </div>
-
-            {isOpen && (
-              <Button variant="destructive" onClick={closeDay}>
-                Fermer toute la journée
-              </Button>
+        <div className="min-w-0 flex-1 rounded-3xl border border-white/25 bg-border p-3 shadow-[0_18px_45px_rgba(90,65,55,0.12)] sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 pb-4">
+            <h2 className="font-primary text-base font-bold first-letter:uppercase min-[375px]:text-xl">
+              {format(selectedDate, "EEEE d MMMM", { locale: fr })}
+            </h2>
+            {!loading && !failed && (
+              <span className="shrink-0 rounded-full border border-white/40 bg-white/10 px-2 py-1 text-xs">
+                {selectedKey < today ? "Passé" : !isOpen ? "Fermé" : slots.length ? `${slots.length} libre${slots.length > 1 ? "s" : ""}` : "Complet"}
+              </span>
             )}
+          </div>
 
-            <div className="mt-6 border-t border-white/15 pt-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-primary text-base">Rendez-vous</h3>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-pink-300 px-2.5 py-1 text-xs font-bold text-border">
-                    {dayAppointments.length}
-                  </span>
-                  <AdminAppointmentForm
-                    key={bookingUserId ?? "calendar"}
-                    date={selectedKey}
-                    users={users}
-                    services={services}
-                    options={options}
-                    initialUserId={bookingUserId}
-                    initialOpen={Boolean(bookingUserId)}
-                    allowDateSelection={Boolean(bookingUserId)}
-                    onCreated={(createdDate) => {
-                      const createdDay = new Date(`${createdDate}T12:00:00`);
-                      setSelectedDate(createdDay);
-                      setMonth(createdDay);
-                      setReloadIndex((index) => index + 1);
-                    }}
-                  />
-                </div>
-              </div>
+          {loading ? <p>Chargement…</p> : failed ? (
+            <button type="button" className="underline" onClick={() => setReloadIndex(i => i + 1)}>Recharger le planning</button>
+          ) : (
+            <>
+              {timeline.length === 0 && <p className="rounded-2xl bg-white/10 p-3 text-sm">Aucun créneau ni rendez-vous pour ce jour.</p>}
+              <ul className="divide-y divide-[#cdbbb2]/60 rounded-2xl bg-[#f1e7e2] px-3 text-[#4f3b34] empty:hidden sm:px-4">
+                {timeline.map(item => {
+                  if ("appointment" in item) return (
+                    <AppointmentCard key={item.appointment.id} appointment={item.appointment} onCancel={deleteAppointment} />
+                  );
+                  if ("booking" in item) return (
+                    <li key={item.time} className="rounded-xl bg-white/10 p-3 text-sm wrap-anywhere">
+                      {item.time} – {item.booking.end} · {item.booking.name} · {item.booking.status === "PENDING" ? "En attente" : "Absente"}
+                    </li>
+                  );
+                  const [hour, minute] = item.time.split(":").map(Number);
+                  return (
+                    <li key={item.time}>
+                      <button type="button" onClick={() => setBookingTime(item.time)}
+                        className="flex min-h-16 w-full items-center gap-3 py-3 text-sm hover:bg-background/10">
+                        <TimeRange start={item.time} end={minToTime(hour * 60 + minute + SLOT_MIN)} />
+                        <span className="flex-1 text-left text-xs font-bold text-[#356754] sm:text-sm">Libre</span>
+                        <span className="flex min-h-10 items-center gap-1 rounded-full bg-[#7d6258] px-3 text-sm font-bold hover:bg-[#6b5148] text-white"><Plus className="size-4" /> Réserver</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <section className="mt-5 border-t border-white/30 px-1 pt-4">
+                <h3 className="mb-3 font-primary text-lg font-bold">Horaires d’ouverture</h3>
+                <ul className="mb-3 flex flex-wrap gap-2">
+                  {dayRules.length === 0 && (
+                    <li className="text-sm text-white/90">
+                      Aucune plage horaire pour ce jour.
+                    </li>
+                  )}
+                  {dayRules.map((rule) => (
+                    <li
+                      key={rule.id}
+                      className="flex items-center gap-2 rounded-full border border-white/35 bg-white/10 pl-3 text-sm font-bold tabular-nums"
+                    >
+                      <span>
+                        {minToTime(rule.startMin)} – {minToTime(rule.endMin)}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => deletePlage(rule.id)}
+                        aria-label="Supprimer la plage"
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
 
-              {dayAppointments.length === 0 ? (
-                <p className="text-sm text-white/60">
-                  Aucun rendez-vous pour ce jour.
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {dayAppointments.map((appointment) => (
-                    <AppointmentCard
-                      key={appointment.id}
-                      appointment={appointment}
-                      onCancel={deleteAppointment}
+                <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-[1fr_1fr_auto]">
+                  <div>
+                    <Label htmlFor="startTime" className="mb-1 block text-sm text-white">
+                      Début
+                    </Label>
+                    <Input
+                      id="startTime"
+                      type="time"
+                      value={startTime}
+                      onChange={(e) => setStartTime(e.target.value)}
+                      className="h-11 w-full rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
                     />
-                  ))}
-                </ul>
-              )}
-            </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="endTime" className="mb-1 block text-sm text-white">
+                      Fin
+                    </Label>
+                    <Input
+                      id="endTime"
+                      type="time"
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      className="h-11 w-full rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
+                    />
+                  </div>
+                  <Button className="col-span-2 h-11 rounded-full bg-white/90 px-5 font-bold text-[#6f574e] hover:bg-white lg:col-span-1" onClick={addPlage} disabled={saving}>
+                    Ajouter la plage
+                  </Button>
+                </div>
 
-            <div className="mt-6 border-t border-white/15 pt-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-primary text-base">Rendez-vous annulés</h3>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white/70">
-                  {cancelledDayAppointments.length}
-                </span>
-              </div>
+                {isOpen && (
+                  <Button variant="ghost" className="mt-2 w-full rounded-full text-sm text-white underline underline-offset-4 hover:bg-white/10 hover:text-white" onClick={closeDay}>
+                    Fermer toute la journée
+                  </Button>
+                )}
 
-              {cancelledDayAppointments.length === 0 ? (
-                <p className="text-sm text-white/60">Aucun rendez-vous annulé pour ce jour.</p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {cancelledDayAppointments.map((appointment) => (
-                    <AppointmentCard key={appointment.id} appointment={appointment} />
-                  ))}
-                </ul>
-              )}
-            </div>
-          </>
-        )}
+              </section>
+
+              {cancelledDayAppointments.length > 0 && <div className="mt-4 border-t border-white/30 pt-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-primary text-base">Rendez-vous annulés</h3>
+                  <span className="rounded-full bg-background/30 px-2.5 py-1 text-xs font-bold">
+                    {cancelledDayAppointments.length}
+                  </span>
+                </div>
+
+                  <ul className="divide-y divide-[#cdbbb2]/60 rounded-2xl bg-[#f1e7e2] px-3 text-[#4f3b34]">
+                    {cancelledDayAppointments.map((appointment) => (
+                      <AppointmentCard key={appointment.id} appointment={appointment} />
+                    ))}
+                  </ul>
+              </div>}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

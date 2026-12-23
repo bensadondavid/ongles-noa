@@ -80,7 +80,7 @@ export default async function Users({
           />
           <button
             type="submit"
-            className="rounded-lg bg-amber-200 px-4 py-2 font-semibold text-[#211b1b] hover:bg-amber-100"
+            className="rounded-lg bg-white px-4 py-2 font-semibold text-stone-700 hover:bg-white/85"
           >
             Rechercher
           </button>
@@ -105,7 +105,7 @@ export default async function Users({
           {users.map((user, index) => (
             <li
               key={user.id}
-              className="w-full max-w-4xl rounded-2xl bg-border/40 text-white"
+              className="w-full max-w-4xl wrap-anywhere rounded-2xl bg-border/40 text-white"
             >
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 font-bold outline-none focus-visible:ring-2 focus-visible:ring-white [&::-webkit-details-marker]:hidden">
@@ -126,7 +126,7 @@ export default async function Users({
                   </p>
                   <Link
                     href={`/dashboard?clientId=${encodeURIComponent(user.id)}`}
-                    className="mt-3 inline-flex rounded-lg bg-amber-200 px-3 py-2 text-sm font-semibold text-[#211b1b] hover:bg-amber-100"
+                    className="mt-3 inline-flex max-w-full rounded-lg text-center bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-white/85"
                   >
                     Prendre un RDV pour cette cliente
                   </Link>

@@ -7,8 +7,28 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { normalizePhoneNumber, supportedPhoneCountries } from "@/lib/phone";
 import { scheduleAppointmentReminder } from "@/lib/inngest/reminders";
 
-const TIME_ZONE = "Asia/Jerusalem";
-const SLOT_MIN = 120;
+import { buildSchedule, SLOT_MIN, TIME_ZONE } from "@/lib/booking/admin-schedule";
+
+export async function GET(req: NextRequest) {
+  if (!(await requireAdmin(req))) {
+    return NextResponse.json({ error: "Accès refusé" }, { status: 401 });
+  }
+  const now = DateTime.now().setZone(TIME_ZONE);
+  const today = now.startOf("day").toJSDate();
+  const [rules, bookings] = await Promise.all([
+    prisma.availabilityRule.findMany({
+      where: { date: { gte: today } },
+      select: { date: true, startMin: true, endMin: true },
+    }),
+    prisma.appointment.findMany({
+      where: { endsAt: { gt: today }, status: { not: "CANCELLED" } },
+      select: { startsAt: true, endsAt: true, customerName: true, status: true },
+    }),
+  ]);
+  return NextResponse.json(buildSchedule(rules, bookings, now), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
 
 const bookingSchema = z.object({
   date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
