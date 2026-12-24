@@ -16,14 +16,12 @@ export default async function DashboardPage({ searchParams }: {
       select: { id: true, name: true, email: true, phone: true },
     }),
     prisma.prestations.findMany({
-      where: { isActive: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, price: true },
+      select: { id: true, name: true, isActive: true, price: true },
     }),
     prisma.options.findMany({
-      where: { isActive: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, price: true },
+      select: { id: true, name: true, isActive: true, price: true },
     }),
   ]);
   // Only IDs from the admin's client list may preselect an account in the form.

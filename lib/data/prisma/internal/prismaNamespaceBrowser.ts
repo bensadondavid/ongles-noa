@@ -17,8 +17,8 @@
 
 import * as runtime from "@prisma/client/runtime/index-browser"
 
-export type * from '../models'
-export type * from './prismaNamespace'
+export type * from '../models.ts'
+export type * from './prismaNamespace.ts'
 
 export const Decimal = runtime.Decimal
 
@@ -63,7 +63,9 @@ export const ModelName = {
   WhatsAppOutboundMessage: 'WhatsAppOutboundMessage',
   Image: 'Image',
   Prestations: 'Prestations',
-  Options: 'Options'
+  Options: 'Options',
+  AppointmentAccounting: 'AppointmentAccounting',
+  Expense: 'Expense'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -260,6 +262,40 @@ export const OptionsScalarFieldEnum = {
 } as const
 
 export type OptionsScalarFieldEnum = (typeof OptionsScalarFieldEnum)[keyof typeof OptionsScalarFieldEnum]
+
+
+export const AppointmentAccountingScalarFieldEnum = {
+  id: 'id',
+  appointmentId: 'appointmentId',
+  amountMinor: 'amountMinor',
+  discountMinor: 'discountMinor',
+  services: 'services',
+  options: 'options',
+  paidOn: 'paidOn',
+  method: 'method',
+  note: 'note',
+  version: 'version',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentAccountingScalarFieldEnum = (typeof AppointmentAccountingScalarFieldEnum)[keyof typeof AppointmentAccountingScalarFieldEnum]
+
+
+export const ExpenseScalarFieldEnum = {
+  id: 'id',
+  spentOn: 'spentOn',
+  category: 'category',
+  description: 'description',
+  amountMinor: 'amountMinor',
+  method: 'method',
+  voided: 'voided',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
 export const SortOrder = {

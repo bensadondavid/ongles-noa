@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Appointment
@@ -262,6 +262,7 @@ export type AppointmentWhereInput = {
   appointmentOption?: Prisma.JsonNullableFilter<"Appointment">
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  accounting?: Prisma.XOR<Prisma.AppointmentAccountingNullableScalarRelationFilter, Prisma.AppointmentAccountingWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -282,6 +283,7 @@ export type AppointmentOrderByWithRelationInput = {
   appointmentOption?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  accounting?: Prisma.AppointmentAccountingOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -305,6 +307,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   appointmentOption?: Prisma.JsonNullableFilter<"Appointment">
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  accounting?: Prisma.XOR<Prisma.AppointmentAccountingNullableScalarRelationFilter, Prisma.AppointmentAccountingWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
@@ -368,6 +371,7 @@ export type AppointmentCreateInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  accounting?: Prisma.AppointmentAccountingCreateNestedOneWithoutAppointmentInput
   user?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
 }
 
@@ -388,6 +392,7 @@ export type AppointmentUncheckedCreateInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  accounting?: Prisma.AppointmentAccountingUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
 export type AppointmentUpdateInput = {
@@ -406,6 +411,7 @@ export type AppointmentUpdateInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounting?: Prisma.AppointmentAccountingUpdateOneWithoutAppointmentNestedInput
   user?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
 }
 
@@ -426,6 +432,7 @@ export type AppointmentUncheckedUpdateInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounting?: Prisma.AppointmentAccountingUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
 export type AppointmentCreateManyInput = {
@@ -547,6 +554,11 @@ export type AppointmentMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type AppointmentNullableScalarRelationFilter = {
+  is?: Prisma.AppointmentWhereInput | null
+  isNot?: Prisma.AppointmentWhereInput | null
+}
+
 export type AppointmentCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.AppointmentCreateWithoutUserInput, Prisma.AppointmentUncheckedCreateWithoutUserInput> | Prisma.AppointmentCreateWithoutUserInput[] | Prisma.AppointmentUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutUserInput | Prisma.AppointmentCreateOrConnectWithoutUserInput[]
@@ -597,6 +609,22 @@ export type EnumAppointmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.AppointmentStatus
 }
 
+export type AppointmentCreateNestedOneWithoutAccountingInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutAccountingInput, Prisma.AppointmentUncheckedCreateWithoutAccountingInput>
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutAccountingInput
+  connect?: Prisma.AppointmentWhereUniqueInput
+}
+
+export type AppointmentUpdateOneWithoutAccountingNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutAccountingInput, Prisma.AppointmentUncheckedCreateWithoutAccountingInput>
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutAccountingInput
+  upsert?: Prisma.AppointmentUpsertWithoutAccountingInput
+  disconnect?: Prisma.AppointmentWhereInput | boolean
+  delete?: Prisma.AppointmentWhereInput | boolean
+  connect?: Prisma.AppointmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AppointmentUpdateToOneWithWhereWithoutAccountingInput, Prisma.AppointmentUpdateWithoutAccountingInput>, Prisma.AppointmentUncheckedUpdateWithoutAccountingInput>
+}
+
 export type AppointmentCreateWithoutUserInput = {
   id?: string
   startsAt: Date | string
@@ -613,6 +641,7 @@ export type AppointmentCreateWithoutUserInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  accounting?: Prisma.AppointmentAccountingCreateNestedOneWithoutAppointmentInput
 }
 
 export type AppointmentUncheckedCreateWithoutUserInput = {
@@ -631,6 +660,7 @@ export type AppointmentUncheckedCreateWithoutUserInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  accounting?: Prisma.AppointmentAccountingUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
 export type AppointmentCreateOrConnectWithoutUserInput = {
@@ -681,6 +711,98 @@ export type AppointmentScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
 }
 
+export type AppointmentCreateWithoutAccountingInput = {
+  id?: string
+  startsAt: Date | string
+  endsAt: Date | string
+  message?: string | null
+  locale?: $Enums.Locale
+  status?: $Enums.AppointmentStatus
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  cancelledAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
+}
+
+export type AppointmentUncheckedCreateWithoutAccountingInput = {
+  id?: string
+  userId?: string | null
+  startsAt: Date | string
+  endsAt: Date | string
+  message?: string | null
+  locale?: $Enums.Locale
+  status?: $Enums.AppointmentStatus
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  cancelledAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AppointmentCreateOrConnectWithoutAccountingInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutAccountingInput, Prisma.AppointmentUncheckedCreateWithoutAccountingInput>
+}
+
+export type AppointmentUpsertWithoutAccountingInput = {
+  update: Prisma.XOR<Prisma.AppointmentUpdateWithoutAccountingInput, Prisma.AppointmentUncheckedUpdateWithoutAccountingInput>
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutAccountingInput, Prisma.AppointmentUncheckedCreateWithoutAccountingInput>
+  where?: Prisma.AppointmentWhereInput
+}
+
+export type AppointmentUpdateToOneWithWhereWithoutAccountingInput = {
+  where?: Prisma.AppointmentWhereInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateWithoutAccountingInput, Prisma.AppointmentUncheckedUpdateWithoutAccountingInput>
+}
+
+export type AppointmentUpdateWithoutAccountingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.EnumLocaleFieldUpdateOperationsInput | $Enums.Locale
+  status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
+}
+
+export type AppointmentUncheckedUpdateWithoutAccountingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locale?: Prisma.EnumLocaleFieldUpdateOperationsInput | $Enums.Locale
+  status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type AppointmentCreateManyUserInput = {
   id?: string
   startsAt: Date | string
@@ -715,6 +837,7 @@ export type AppointmentUpdateWithoutUserInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounting?: Prisma.AppointmentAccountingUpdateOneWithoutAppointmentNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutUserInput = {
@@ -733,6 +856,7 @@ export type AppointmentUncheckedUpdateWithoutUserInput = {
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounting?: Prisma.AppointmentAccountingUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
 export type AppointmentUncheckedUpdateManyWithoutUserInput = {
@@ -772,6 +896,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   appointmentOption?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  accounting?: boolean | Prisma.Appointment$accountingArgs<ExtArgs>
   user?: boolean | Prisma.Appointment$userArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
 
@@ -836,6 +961,7 @@ export type AppointmentSelectScalar = {
 
 export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "startsAt" | "endsAt" | "message" | "locale" | "status" | "customerName" | "customerEmail" | "customerPhone" | "cancelledAt" | "reminderSentAt" | "appointmentItem" | "appointmentOption" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  accounting?: boolean | Prisma.Appointment$accountingArgs<ExtArgs>
   user?: boolean | Prisma.Appointment$userArgs<ExtArgs>
 }
 export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -848,6 +974,7 @@ export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Appointment"
   objects: {
+    accounting: Prisma.$AppointmentAccountingPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1261,6 +1388,7 @@ readonly fields: AppointmentFieldRefs;
  */
 export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  accounting<T extends Prisma.Appointment$accountingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$accountingArgs<ExtArgs>>): Prisma.Prisma__AppointmentAccountingClient<runtime.Types.Result.GetResult<Prisma.$AppointmentAccountingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.Appointment$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1705,6 +1833,25 @@ export type AppointmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Appointments to delete.
    */
   limit?: number
+}
+
+/**
+ * Appointment.accounting
+ */
+export type Appointment$accountingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppointmentAccounting
+   */
+  select?: Prisma.AppointmentAccountingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppointmentAccounting
+   */
+  omit?: Prisma.AppointmentAccountingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentAccountingInclude<ExtArgs> | null
+  where?: Prisma.AppointmentAccountingWhereInput
 }
 
 /**

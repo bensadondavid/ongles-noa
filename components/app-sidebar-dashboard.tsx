@@ -49,7 +49,7 @@ export function AppSidebarDashboard() {
               </SidebarMenuItem>
                <SidebarMenuItem>
                 <NavLinkDashboard href="/dashboard/revenue" icon={TrendingUp}>
-                  Chiffre d’affaires
+                  Compta
                 </NavLinkDashboard>
               </SidebarMenuItem>
               <SidebarMenuItem>

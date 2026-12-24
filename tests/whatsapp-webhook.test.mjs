@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import {
-  GET,
-  POST,
-  extractInboundMessages,
-} from "../app/api/webhook/whatsapp/route.ts";
+import * as route from "../app/api/webhook/whatsapp/route.ts";
+import { extractInboundMessages } from "../lib/whatsapp/webhook-payload.ts";
+
+const { GET, POST } = route;
+
+test("the webhook route only exposes its HTTP handlers", () => {
+  assert.deepEqual(Object.keys(route).sort(), ["GET", "POST"]);
+});
 
 test("extrait uniquement les données nécessaires des messages entrants", () => {
   const [message] = extractInboundMessages({

@@ -157,6 +157,7 @@ model Appointment {
 
   appointmentItem   Json
   appointmentOption Json?
+  accounting        AppointmentAccounting?
 
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -220,4 +221,40 @@ model Options {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Only admin queries explicitly select this relation. Keep booking snapshots intact.
+model AppointmentAccounting {
+  id            String       @id @default(cuid())
+  appointmentId String?      @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  // Net amount after a fixed discount, both in agorot.
+  amountMinor   Int
+  discountMinor Int          @default(0)
+  services      String[]
+  options       String[]
+  // A local business date, independent of the scheduled time. Null means unpaid.
+  paidOn        DateTime?    @db.Date
+  method        String?
+  note          String       @default("")
+  version       Int          @default(1)
+  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime     @default(now())
+
+  @@index([paidOn])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  spentOn     DateTime @db.Date
+  category    String
+  description String
+  amountMinor Int
+  method      String
+  voided      Boolean  @default(false)
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([spentOn])
 }

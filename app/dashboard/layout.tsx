@@ -31,7 +31,7 @@ export default function DashboardLayout({
       <body className="min-h-full bg-background font-primary text-white">
         <SidebarProvider className="min-h-0 h-screen">
           <AppSidebarDashboard />
-          <SidebarInset>
+          <SidebarInset className="min-w-0">
             <SidebarTrigger className="absolute top-4 left-4 z-20" />
             {children}
           </SidebarInset>

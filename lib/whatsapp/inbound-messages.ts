@@ -1,14 +1,6 @@
 import { prisma } from "@/lib/data/prisma";
 import { sendNewWhatsAppMessagePush } from "@/lib/push/admin-push";
-
-type InboundMessage = {
-  messageId: string;
-  fromPhone: string;
-  profileName?: string;
-  type: string;
-  text?: string;
-  receivedAt: Date;
-};
+import type { InboundMessage } from "./webhook-payload";
 
 export async function persistInboundMessages(messages: InboundMessage[]) {
   if (messages.length === 0) return;

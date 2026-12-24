@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getAppointmentDisplayStatus } from "../lib/booking/appointment-display-status.ts";
+import { dailyRevenue } from "../lib/booking/revenue.ts";
 import { DateTime } from "luxon";
 import { buildSchedule, nextSlot, TIME_ZONE } from "../lib/booking/admin-schedule.ts";
 
@@ -43,4 +44,15 @@ test("only confirmed appointments that have ended count as completed", () => {
   for (const status of ["CANCELLED", "NO_SHOW", "PENDING"]) {
     assert.equal(getAppointmentDisplayStatus(status, end, end).key, status);
   }
+});
+
+test("daily estimates follow the selected date and exclude cancelled or pending bookings", () => {
+  const row = { date: "2026-12-31", status: "CONFIRMED", amount: 150, missingPrices: 0 };
+  const rows = [
+    row, { ...row, amount: 80 }, { ...row, status: "CANCELLED" },
+    { ...row, status: "PENDING" }, { ...row, date: "2027-01-01", missingPrices: 1 },
+  ];
+  assert.deepEqual(dailyRevenue(rows, "2026-12-31"), { total: 230, missing: false });
+  assert.deepEqual(dailyRevenue(rows, "2027-01-01"), { total: 150, missing: true });
+  assert.deepEqual(dailyRevenue(rows, "2027-01-02"), { total: 0, missing: false });
 });

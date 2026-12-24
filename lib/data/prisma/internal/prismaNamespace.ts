@@ -16,10 +16,10 @@
  */
 
 import * as runtime from "@prisma/client/runtime/client"
-import type * as Prisma from "../models"
-import { type PrismaClient } from "./class"
+import type * as Prisma from "../models.ts"
+import { type PrismaClient } from "./class.ts"
 
-export type * from '../models'
+export type * from '../models.ts'
 
 export type DMMF = typeof runtime.DMMF
 
@@ -396,7 +396,9 @@ export const ModelName = {
   WhatsAppOutboundMessage: 'WhatsAppOutboundMessage',
   Image: 'Image',
   Prestations: 'Prestations',
-  Options: 'Options'
+  Options: 'Options',
+  AppointmentAccounting: 'AppointmentAccounting',
+  Expense: 'Expense'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "pushSubscription" | "account" | "verification" | "availabilityRule" | "timeOff" | "appointment" | "whatsAppInboundMessage" | "whatsAppOutboundMessage" | "image" | "prestations" | "options"
+    modelProps: "user" | "session" | "pushSubscription" | "account" | "verification" | "availabilityRule" | "timeOff" | "appointment" | "whatsAppInboundMessage" | "whatsAppOutboundMessage" | "image" | "prestations" | "options" | "appointmentAccounting" | "expense"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1378,6 +1380,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AppointmentAccounting: {
+      payload: Prisma.$AppointmentAccountingPayload<ExtArgs>
+      fields: Prisma.AppointmentAccountingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppointmentAccountingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppointmentAccountingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        findFirst: {
+          args: Prisma.AppointmentAccountingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppointmentAccountingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        findMany: {
+          args: Prisma.AppointmentAccountingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>[]
+        }
+        create: {
+          args: Prisma.AppointmentAccountingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        createMany: {
+          args: Prisma.AppointmentAccountingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppointmentAccountingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>[]
+        }
+        delete: {
+          args: Prisma.AppointmentAccountingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        update: {
+          args: Prisma.AppointmentAccountingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppointmentAccountingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppointmentAccountingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppointmentAccountingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppointmentAccountingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentAccountingPayload>
+        }
+        aggregate: {
+          args: Prisma.AppointmentAccountingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppointmentAccounting>
+        }
+        groupBy: {
+          args: Prisma.AppointmentAccountingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentAccountingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppointmentAccountingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentAccountingCountAggregateOutputType> | number
+        }
+      }
+    }
+    Expense: {
+      payload: Prisma.$ExpensePayload<ExtArgs>
+      fields: Prisma.ExpenseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExpenseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExpenseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        findFirst: {
+          args: Prisma.ExpenseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExpenseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        findMany: {
+          args: Prisma.ExpenseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+        }
+        create: {
+          args: Prisma.ExpenseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        createMany: {
+          args: Prisma.ExpenseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExpenseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+        }
+        delete: {
+          args: Prisma.ExpenseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        update: {
+          args: Prisma.ExpenseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        deleteMany: {
+          args: Prisma.ExpenseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExpenseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExpenseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+        }
+        upsert: {
+          args: Prisma.ExpenseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpensePayload>
+        }
+        aggregate: {
+          args: Prisma.ExpenseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExpense>
+        }
+        groupBy: {
+          args: Prisma.ExpenseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExpenseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1595,6 +1745,40 @@ export const OptionsScalarFieldEnum = {
 } as const
 
 export type OptionsScalarFieldEnum = (typeof OptionsScalarFieldEnum)[keyof typeof OptionsScalarFieldEnum]
+
+
+export const AppointmentAccountingScalarFieldEnum = {
+  id: 'id',
+  appointmentId: 'appointmentId',
+  amountMinor: 'amountMinor',
+  discountMinor: 'discountMinor',
+  services: 'services',
+  options: 'options',
+  paidOn: 'paidOn',
+  method: 'method',
+  note: 'note',
+  version: 'version',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentAccountingScalarFieldEnum = (typeof AppointmentAccountingScalarFieldEnum)[keyof typeof AppointmentAccountingScalarFieldEnum]
+
+
+export const ExpenseScalarFieldEnum = {
+  id: 'id',
+  spentOn: 'spentOn',
+  category: 'category',
+  description: 'description',
+  amountMinor: 'amountMinor',
+  method: 'method',
+  voided: 'voided',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1892,6 +2076,8 @@ export type GlobalOmitConfig = {
   image?: Prisma.ImageOmit
   prestations?: Prisma.PrestationsOmit
   options?: Prisma.OptionsOmit
+  appointmentAccounting?: Prisma.AppointmentAccountingOmit
+  expense?: Prisma.ExpenseOmit
 }
 
 /* Types for Logging */

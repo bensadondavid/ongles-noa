@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
       appointmentItem: true,
       appointmentOption: true,
       message: true,
+      accounting: { select: { services: true, options: true, amountMinor: true, discountMinor: true, method: true, paidOn: true, note: true, version: true } },
     },
   });
 

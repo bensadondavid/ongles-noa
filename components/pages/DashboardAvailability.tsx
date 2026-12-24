@@ -12,10 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
 import { SLOT_MIN, TIME_ZONE, type Schedule } from "@/lib/booking/admin-schedule";
+import { dailyRevenue, money } from "@/lib/booking/revenue";
+import { AccountingEditor, type Catalog } from "@/components/pages/AccountingEditor";
+import type { Accounting } from "@/lib/accounting/ledger";
+import { priceAppointment, itemNames } from "@/lib/booking/appointment-pricing";
 import { AdminAppointmentForm } from "@/components/pages/AdminAppointmentForm";
 
 type AdminUser = { id: string; name: string; email: string; phone: string | null };
-type CatalogItem = { id: string; name: string; price: number };
+type CatalogItem = { id: string; name: string; isActive: boolean; price: number };
 
 type Rule = { id: string; date: string; startMin: number; endMin: number };
 type Appointment = {
@@ -31,17 +35,8 @@ type Appointment = {
   appointmentItem: unknown;
   appointmentOption: unknown;
   message: string | null;
+  accounting: Accounting | null;
 };
-
-function itemNames(value: unknown) {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) =>
-    typeof item === "object" && item !== null && "name" in item &&
-    typeof item.name === "string"
-      ? [item.name]
-      : []
-  );
-}
 
 function minToTime(min: number) {
   const h = String(Math.floor(min / 60)).padStart(2, "0");
@@ -60,13 +55,14 @@ function TimeRange({ start, end }: { start: string; end: string }) {
 
 function AppointmentCard({
   appointment,
-  onCancel,
+  onCancel, catalog, onSaved, amount, missing,
 }: {
   appointment: Appointment;
+  catalog: Catalog; onSaved: () => void; amount: number; missing: boolean;
   onCancel?: (id: string) => void;
 }) {
-  const prestations = itemNames(appointment.appointmentItem);
-  const options = itemNames(appointment.appointmentOption);
+  const prestations = itemNames(appointment.appointmentItem, "prestations");
+  const options = itemNames(appointment.appointmentOption, "options");
   const displayStatus = getAppointmentDisplayStatus(
     appointment.status,
     appointment.endsAt,
@@ -92,6 +88,13 @@ function AppointmentCard({
             <p>{prestations.join(", ")}{options.length > 0 ? ` · ${options.join(", ")}` : ""}</p>
           )}
           <p className="mt-1">{appointment.customerPhone || appointment.customerEmail}</p>
+          <div className="mt-3">
+            <AccountingEditor catalog={catalog} onSaved={onSaved} booking={{
+              id: appointment.id, date: appointment.date, startTime: appointment.startTime,
+              customerName: appointment.customerName, services: prestations, options,
+              amountMinor: Math.round(amount * 100), accounting: appointment.accounting, missing,
+            }} />
+          </div>
           {onCancel && (
             <button type="button" onClick={() => onCancel(appointment.id)}
               className="mt-2 flex min-h-10 items-center gap-2 text-xs font-semibold text-[#963e50]">
@@ -171,6 +174,22 @@ export default function DashboardAvailability({
         .sort((a, b) => a.startMin - b.startMin),
     [rules, selectedKey]
   );
+
+  // Retired services still supply fallback prices for older bookings.
+  const pricedAppointments = useMemo(() => appointments.map(appointment => ({
+    date: appointment.date,
+    status: appointment.status,
+    ...priceAppointment(appointment, services, options),
+  })), [appointments, services, options]);
+  const catalog = {
+    services: services.filter(item => item.isActive).map(item => item.name),
+    options: options.filter(item => item.isActive).map(item => item.name),
+  };
+  function editorProps(appointment: Appointment) {
+    const price = priceAppointment(appointment, services, options);
+    return { catalog, amount: price.amount, missing: !!price.missingPrices, onSaved: () => setReloadIndex(i => i + 1) };
+  }
+  const revenue = dailyRevenue(pricedAppointments, selectedKey);
 
   const dayAppointments = useMemo(
     () => appointments.filter((appointment) => appointment.date === selectedKey && appointment.status === "CONFIRMED"),
@@ -272,12 +291,12 @@ export default function DashboardAvailability({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pt-12 pb-8 font-primary font-bold text-white sm:px-6">
+    <div className="@container mx-auto w-full max-w-5xl px-3 pt-12 pb-8 font-primary font-bold text-white sm:px-6">
       <h1 className={`${blackgold.className} mb-5 text-center text-[46px] leading-none font-normal text-shadow-[4px_6px_8px_rgba(0,0,0,0.35)] sm:mb-8 sm:text-[58px]`}>
         Planning
       </h1>
-      <div className="flex flex-col gap-4 sm:gap-6 md:flex-row md:items-start">
-        <div className="mx-auto flex w-full max-w-[21rem] flex-col gap-3 rounded-3xl border border-white/25 bg-border pb-4 shadow-[0_18px_45px_rgba(90,65,55,0.12)]">
+      <div className="flex flex-col gap-4 sm:gap-6 @[46rem]:flex-row @[46rem]:items-start">
+        <div className="mx-auto flex w-full max-w-[21rem] shrink-0 flex-col gap-3 rounded-3xl border border-white/25 bg-[#806b61] pb-4 shadow-[0_18px_45px_rgba(90,65,55,0.12)]">
           <Calendar
             dir="ltr"
             mode="single"
@@ -295,7 +314,7 @@ export default function DashboardAvailability({
               month: "flex w-full flex-col gap-3",
               weekday: "flex-1 text-sm font-bold capitalize text-white",
               week: "mt-1 flex w-full",
-              today: "rounded-xl ring-1 ring-inset ring-white/60",
+              today: "rounded-xl underline underline-offset-4",
               caption_label: "font-primary text-xl font-bold capitalize",
               outside: "opacity-25",
             }}
@@ -308,30 +327,25 @@ export default function DashboardAvailability({
                 const show = !loading && !failed && !props.modifiers.outside;
                 const past = key < today;
                 const label = past ? `${done} effectué(s)` : free ? `${free} créneau(x) libre(s)` : entry?.open ? "complet" : "fermé";
+                const tone = !show ? "" : free ? "bg-[#dcebe1] text-[#295341]"
+                  : done ? "bg-[#dee6f3] text-[#34547f]"
+                  : !past && entry?.open ? "bg-[#f4d8d4] text-[#873e49]" : "";
                 return (
                   <CalendarDayButton {...props} locale={fr}
                     aria-label={show ? `${props["aria-label"]}, ${label}` : props["aria-label"]}
-                    className="gap-0 rounded-xl text-sm font-bold text-white hover:bg-white/15 data-[selected-single=true]:bg-white data-[selected-single=true]:text-[#6f574e]">
+                    className={`min-w-0 rounded-xl border-2 border-[#806b61] text-sm font-bold hover:bg-[#e4cfc2] hover:text-[#493932] data-[selected-single=true]:bg-[#49352d] data-[selected-single=true]:text-white ${tone}`}>
                     {props.children}
-                    <span aria-hidden className="flex h-3 items-center gap-0.5 font-sans opacity-100!">
-                      {show && done > 0 && <span className="rounded-full bg-[#365e9a] px-1 text-[10px] leading-3 text-white">{done}</span>}
-                      {show && !past && (free ? (
-                        <span className="rounded-full bg-[#356754] px-1 text-[10px] leading-3 text-white">{free}</span>
-                      ) : (
-                        <span className={`rounded-full ${entry?.open ? "size-1.5 bg-[#963e50]" : "size-1 bg-current opacity-60"}`} />
-                      ))}
-                    </span>
                   </CalendarDayButton>
                 );
               },
             }}
-            className="w-full rounded-3xl bg-transparent p-3 pb-0 text-white [--cell-size:min(2.5rem,calc((100vw-3.25rem)/7))]"
+            className="w-full rounded-3xl bg-transparent p-3 pb-0 text-white [&_table]:bg-transparent [--cell-size:min(2.5rem,calc((100vw-3.25rem)/7))]"
           />
           <div className="mx-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/25 pt-3 text-xs sm:gap-x-3">
-            <span><i className="inline-block size-2 rounded-full bg-[#356754]" /> Libre</span>
-            <span><i className="inline-block size-2 rounded-full bg-[#365e9a]" /> Effectué</span>
-            <span><i className="inline-block size-2 rounded-full bg-[#963e50]" /> Complet</span>
-            <span><i className="inline-block size-1.5 rounded-full bg-white/60" /> Fermé</span>
+            <span className="rounded-md bg-[#dcebe1] px-2 py-1 text-[#295341]">Libre</span>
+            <span className="rounded-md bg-[#dee6f3] px-2 py-1 text-[#34547f]">Effectué</span>
+            <span className="rounded-md bg-[#f4d8d4] px-2 py-1 text-[#873e49]">Complet</span>
+            <span>Fermé</span>
           </div>
           {client && <p className="mx-3 rounded-2xl bg-white/90 px-3 py-2 text-center text-sm text-[#4f3b34] wrap-anywhere">Réservation pour {client.name}</p>}
           {bookingTime && (
@@ -339,8 +353,8 @@ export default function DashboardAvailability({
               date={selectedKey}
               initialTime={bookingTime}
               users={users}
-              services={services}
-              options={options}
+              services={services.filter(item => item.isActive)}
+              options={options.filter(item => item.isActive)}
               initialUserId={bookingUserId}
               schedule={loading || failed ? {} : schedule}
               onClose={() => setBookingTime("")}
@@ -371,11 +385,15 @@ export default function DashboardAvailability({
             <button type="button" className="underline" onClick={() => setReloadIndex(i => i + 1)}>Recharger le planning</button>
           ) : (
             <>
+              <p aria-live="polite" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#70594f] px-4 py-3 text-sm">
+                {revenue.missing ? "CA estimé (tarifs manquants)" : "CA estimé du jour"}
+                <strong className="text-lg tabular-nums">{money.format(revenue.total)}</strong>
+              </p>
               {timeline.length === 0 && <p className="rounded-2xl bg-white/10 p-3 text-sm">Aucun créneau ni rendez-vous pour ce jour.</p>}
               <ul className="divide-y divide-[#cdbbb2]/60 rounded-2xl bg-[#f1e7e2] px-3 text-[#4f3b34] empty:hidden sm:px-4">
                 {timeline.map(item => {
                   if ("appointment" in item) return (
-                    <AppointmentCard key={item.appointment.id} appointment={item.appointment} onCancel={deleteAppointment} />
+                    <AppointmentCard {...editorProps(item.appointment)} key={item.appointment.id} appointment={item.appointment} onCancel={deleteAppointment} />
                   );
                   if ("booking" in item) return (
                     <li key={item.time} className="rounded-xl bg-white/10 p-3 text-sm wrap-anywhere">
@@ -395,7 +413,7 @@ export default function DashboardAvailability({
                   );
                 })}
               </ul>
-              <section className="mt-5 border-t border-white/30 px-1 pt-4">
+              <section className="@container mt-5 border-t border-white/30 px-1 pt-4">
                 <h3 className="mb-3 font-primary text-lg font-bold">Horaires d’ouverture</h3>
                 <ul className="mb-3 flex flex-wrap gap-2">
                   {dayRules.length === 0 && (
@@ -423,7 +441,7 @@ export default function DashboardAvailability({
                   ))}
                 </ul>
 
-                <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-[1fr_1fr_auto]">
+                <div className="grid grid-cols-1 items-end gap-3 @[19rem]:grid-cols-2 @[32rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] [&>div]:min-w-0">
                   <div>
                     <Label htmlFor="startTime" className="mb-1 block text-sm text-white">
                       Début
@@ -433,7 +451,7 @@ export default function DashboardAvailability({
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="h-11 w-full rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
+                      className="h-11 w-full max-w-full appearance-none rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
                     />
                   </div>
                   <div>
@@ -445,10 +463,10 @@ export default function DashboardAvailability({
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="h-11 w-full rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
+                      className="h-11 w-full max-w-full appearance-none rounded-2xl border-white/25 bg-white/95 font-bold text-[#4f3b34]"
                     />
                   </div>
-                  <Button className="col-span-2 h-11 rounded-full bg-white/90 px-5 font-bold text-[#6f574e] hover:bg-white lg:col-span-1" onClick={addPlage} disabled={saving}>
+                  <Button className="col-span-full h-11 rounded-full bg-white/90 px-5 font-bold text-[#6f574e] hover:bg-white @[32rem]:col-span-1" onClick={addPlage} disabled={saving}>
                     Ajouter la plage
                   </Button>
                 </div>
@@ -471,7 +489,7 @@ export default function DashboardAvailability({
 
                   <ul className="divide-y divide-[#cdbbb2]/60 rounded-2xl bg-[#f1e7e2] px-3 text-[#4f3b34]">
                     {cancelledDayAppointments.map((appointment) => (
-                      <AppointmentCard key={appointment.id} appointment={appointment} />
+                      <AppointmentCard {...editorProps(appointment)} key={appointment.id} appointment={appointment} />
                     ))}
                   </ul>
               </div>}
