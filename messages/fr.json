@@ -5,6 +5,9 @@
     "back": "Retour",
     "next": "Suivant",
     "confirm": "Confirmer",
+    "available": "Libre",
+    "full": "Complet",
+    "closed": "Fermé",
     "chooseDate": "Choisissez une date pour voir les horaires disponibles.",
     "optional": "Facultatif"
   },

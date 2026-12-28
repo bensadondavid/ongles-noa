@@ -47,11 +47,15 @@ export async function GET(req: NextRequest) {
 
   const now = DateTime.now().setZone(TIME_ZONE);
   const durationMin = prestationCount * SLOT_MIN;
+  // An open day can have no slot long enough for the selected services.
+  const openDates = new Set<string>();
   const availableDates = new Set<string>();
 
   for (const rule of rules) {
     const localDate = DateTime.fromJSDate(rule.date).setZone(TIME_ZONE);
     if (localDate.startOf("day") <= now.startOf("day")) continue;
+
+    openDates.add(localDate.toFormat("yyyy-MM-dd"));
 
     for (let start = rule.startMin; start + durationMin <= rule.endMin; start += SLOT_MIN) {
       const candidateStart = localDate.set({
@@ -84,7 +88,7 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { availableDates: [...availableDates] },
+    { availableDates: [...availableDates], openDates: [...openDates] },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

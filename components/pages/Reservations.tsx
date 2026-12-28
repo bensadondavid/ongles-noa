@@ -3,14 +3,19 @@
 import { useBookingStore } from "@/store/booking-store";
 import { fr, he, enUS } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { addMonths, endOfMonth, startOfMonth, format } from "date-fns";
+import {
+  calendarStatus,
+  type MonthAvailability,
+} from "@/lib/booking/calendar-status";
 import BookingStep from "./BookingStep";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
 export default function Reservations() {
   const locale = useLocale();
+  const calendarLocale = locale === "fr" ? fr : locale === "he" ? he : enUS;
   const booking = useTranslations("booking");
   const t = useTranslations("reservation");
   const dateStore = useBookingStore((state) => state.date);
@@ -26,13 +31,12 @@ export default function Reservations() {
   const [calendarMonth, setCalendarMonth] = useState(() =>
     startOfMonth(new Date()),
   );
-  const [availability, setAvailability] = useState<{
-    key: string;
-    dates: Set<string>;
-  } | null>(null);
+  const today = format(new Date(), "yyyy-MM-dd");
+  const [availability, setAvailability] = useState<
+    (MonthAvailability & { key: string }) | null
+  >(null);
   const availabilityKey = `${format(calendarMonth, "yyyy-MM")}:${prestaLength}`;
-  const availableDates =
-    availability?.key === availabilityKey ? availability.dates : null;
+  const monthData = availability?.key === availabilityKey ? availability : null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,10 +50,12 @@ export default function Reservations() {
         );
         if (!response.ok)
           throw new Error("Impossible de charger les disponibilités");
-        const data: { availableDates: string[] } = await response.json();
+        const data: { availableDates: string[]; openDates: string[] } =
+          await response.json();
         setAvailability({
           key: availabilityKey,
           dates: new Set(data.availableDates),
+          open: new Set(data.openDates),
         });
       } catch {
         if (!controller.signal.aborted) {
@@ -113,31 +119,79 @@ export default function Reservations() {
 
   return (
     <BookingStep title={t("title")} step={3} onNext={verifyResa}>
-      <Calendar
-        locale={locale === "fr" ? fr : locale === "he" ? he : enUS}
-        dir={locale === "he" ? "rtl" : "ltr"}
-        mode="single"
-        showOutsideDays={false}
-        startMonth={startOfMonth(new Date())}
-        endMonth={endOfMonth(addMonths(new Date(), 1))}
-        month={calendarMonth}
-        onMonthChange={setCalendarMonth}
-        selected={selectedDate}
-        onSelect={(date) => {
-          if (!date) return;
-          setDateStore(format(date, "yyyy-MM-dd"));
-          setTimeStore("");
-        }}
-        disabled={[
-          { before: new Date(), after: endOfMonth(addMonths(new Date(), 1)) },
-          { dayOfWeek: [6] },
-          (date) =>
-            availableDates !== null &&
-            !availableDates.has(format(date, "yyyy-MM-dd")),
-        ]}
-        classNames={{ today: "font-bold", disabled: "opacity-40" }}
-        className="mx-auto rounded-3xl bg-[#806b61] p-3 shadow-lg [--cell-size:min(2.75rem,calc((100vw-3.25rem)/7))] [&_table]:bg-transparent [&_button[data-day]:enabled]:bg-[#faf6f2] [&_button[data-day]:enabled]:text-[#49352d] [&_button[data-day]]:border-2 [&_button[data-day]]:border-[#806b61] [&_button[data-selected-single=true]]:bg-[#49352d]! [&_button[data-selected-single=true]]:text-white!"
-      />
+      <div className="mx-auto flex w-full max-w-[21rem] flex-col gap-3 rounded-3xl border border-white/25 bg-[#806b61] pb-4 text-white shadow-[0_18px_45px_rgba(90,65,55,0.12)]">
+        <Calendar
+          locale={calendarLocale}
+          dir={locale === "he" ? "rtl" : "ltr"}
+          mode="single"
+          showOutsideDays={false}
+          startMonth={startOfMonth(new Date())}
+          endMonth={endOfMonth(addMonths(new Date(), 1))}
+          month={calendarMonth}
+          onMonthChange={setCalendarMonth}
+          selected={selectedDate}
+          onSelect={(date) => {
+            if (!date) return;
+            setDateStore(format(date, "yyyy-MM-dd"));
+            setTimeStore("");
+          }}
+          disabled={[
+            { before: new Date(), after: endOfMonth(addMonths(new Date(), 1)) },
+            { dayOfWeek: [6] },
+            (date) =>
+              monthData !== null &&
+              !monthData.dates.has(format(date, "yyyy-MM-dd")),
+          ]}
+          classNames={{
+            month_grid: "w-full table-fixed",
+            month: "flex w-full flex-col gap-3",
+            weekday: "flex-1 text-sm font-bold capitalize text-white",
+            week: "mt-1 flex w-full",
+            today: "rounded-xl underline underline-offset-4",
+            caption_label: "font-primary text-xl font-bold capitalize",
+            disabled: "text-white",
+          }}
+          components={{
+            DayButton: (props) => {
+              const date = props.day.date;
+              const key = format(date, "yyyy-MM-dd");
+              const status = props.modifiers.outside
+                ? null
+                : calendarStatus(monthData, key, today, date.getDay() === 6);
+              const tone =
+                status === "available"
+                  ? "bg-[#dcebe1] text-[#295341]"
+                  : status === "full"
+                    ? "bg-[#f4d8d4] text-[#873e49] disabled:opacity-100"
+                    : status === "closed"
+                      ? "disabled:opacity-90"
+                      : "";
+              return (
+                <CalendarDayButton
+                  {...props}
+                  locale={calendarLocale}
+                  aria-label={
+                    status
+                      ? `${props["aria-label"]}, ${booking(status)}`
+                      : props["aria-label"]
+                  }
+                  className={`min-w-0 rounded-xl border-2 border-[#806b61] text-sm font-bold hover:bg-[#e4cfc2] hover:text-[#493932] data-[selected-single=true]:bg-[#49352d] data-[selected-single=true]:text-white ${tone}`}
+                />
+              );
+            },
+          }}
+          className="w-full rounded-3xl bg-transparent p-3 pb-0 text-white [&_table]:bg-transparent [--cell-size:min(2.5rem,calc((100vw-3.25rem)/7))]"
+        />
+        <div className="mx-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/25 pt-3 text-xs sm:gap-x-3">
+          <span className="rounded-md bg-[#dcebe1] px-2 py-1 text-[#295341]">
+            {booking("available")}
+          </span>
+          <span className="rounded-md bg-[#f4d8d4] px-2 py-1 text-[#873e49]">
+            {booking("full")}
+          </span>
+          <span>{booking("closed")}</span>
+        </div>
+      </div>
       <div
         aria-live="polite"
         className="mx-auto mt-4 max-w-[21rem] rounded-2xl bg-[#faf6f2] p-3 text-center text-sm"

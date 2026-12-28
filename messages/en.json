@@ -5,6 +5,9 @@
     "back": "Back",
     "next": "Next",
     "confirm": "Confirm",
+    "available": "Available",
+    "full": "Full",
+    "closed": "Closed",
     "chooseDate": "Choose a date to see available times.",
     "optional": "Optional"
   },
