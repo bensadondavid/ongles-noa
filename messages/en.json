@@ -1,4 +1,13 @@
 {
+  "booking": {
+    "step": "Step {step} of 4",
+    "estimate": "Estimated total",
+    "back": "Back",
+    "next": "Next",
+    "confirm": "Confirm",
+    "chooseDate": "Choose a date to see available times.",
+    "optional": "Optional"
+  },
   "metadata": {
     "description": "Book your appointment online with Noa Bensadon and enjoy professional, meticulous nail services."
   },

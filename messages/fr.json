@@ -1,4 +1,13 @@
 {
+  "booking": {
+    "step": "Étape {step} sur 4",
+    "estimate": "Total estimé",
+    "back": "Retour",
+    "next": "Suivant",
+    "confirm": "Confirmer",
+    "chooseDate": "Choisissez une date pour voir les horaires disponibles.",
+    "optional": "Facultatif"
+  },
   "metadata": {
     "description": "Réservez votre rendez-vous en ligne avec Noa Bensadon et profitez de prestations ongulaires professionnelles et soignées."
   },

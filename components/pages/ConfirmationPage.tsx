@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import BookingStep from "./BookingStep";
 import { useBookingStore } from "@/store/booking-store";
 import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
@@ -102,34 +102,30 @@ export default function ConfirmationPage({phone}: {phone: string}) {
   };
 
   return (
-    <div className="overflow-hidden flex min-h-[calc(100vh-5rem)] w-full flex-col items-center overflow-y-auto px-4 pt-8 pb-10 text-white">
-      <h1 className="mt-4 mb-8 text-center font-third text-[48px] leading-none text-shadow-[4px_6px_8px_rgba(0,0,0,0.35)] sm:text-[58px]">
-        {t("title")}
-      </h1>
-
-      <section className="w-full max-w-xl rounded-3xl border border-white/25 bg-border shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
-        <div className="space-y-4 p-6 sm:p-8">
+    <BookingStep title={t("title")} step={4} onSubmit={handleSubmit} disabled={!conditionsAccepted || isLoading}>
+      <section className="w-full max-w-xl rounded-3xl border border-white/25 bg-[#735d53] text-white shadow-sm">
+        <div className="space-y-4 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-4">
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-white/70">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-white">
               {t("date")}
             </span>
-            <span className="text-right text-base font-bold sm:text-lg">
+            <span className="text-end text-base font-bold sm:text-lg">
               {newDate}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-4">
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-white/70">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-white">
               {t("hour")}
             </span>
-            <span className="text-right text-base font-bold sm:text-lg">
+            <span className="text-end text-base font-bold sm:text-lg">
               {time}
             </span>
           </div>
 
           {prestations.length > 0 && (
             <div className="border-b border-white/20 pb-4">
-              <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-white/70">
+              <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-white">
                 {t("prestations")}
               </p>
 
@@ -148,7 +144,7 @@ export default function ConfirmationPage({phone}: {phone: string}) {
 
           {options.length > 0 && (
             <div className="pb-4">
-              <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-white/70">
+              <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-white">
                 {t("options")}
               </p>
 
@@ -167,16 +163,16 @@ export default function ConfirmationPage({phone}: {phone: string}) {
         </div>
       </section>
 
-      <div className="mt-4 w-full max-w-xl rounded-3xl border border-white/25 bg-border p-5 shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:p-6">
+      <div className="mt-4 w-full max-w-xl rounded-3xl border border-white/25 bg-[#735d53] p-4 shadow-sm sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <label
             htmlFor="message"
-            className="text-sm font-bold uppercase tracking-[0.18em] text-white/70"
+            className="text-sm font-bold uppercase tracking-[0.18em] text-white"
           >
             {t("message")}
           </label>
 
-          <span className="text-xs text-white/50">
+          <span className="text-xs text-white">
             {message?.length ?? 0}/300
           </span>
         </div>
@@ -185,18 +181,18 @@ export default function ConfirmationPage({phone}: {phone: string}) {
           id="message"
           name="message"
           maxLength={300}
-          rows={4}
+          rows={2}
           value={message ?? ""}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full resize-none rounded-2xl border border-white/20 bg-white/95 px-4 py-3 font-primary font-bold text-sm leading-6 text-border outline-none transition placeholder:text-border/40 focus:border-white focus:ring-2 focus:ring-white/25"
+          className="w-full resize-none rounded-2xl border border-white/20 bg-white/95 px-4 py-3 font-primary font-bold text-sm leading-6 text-[#49352d] outline-none transition placeholder:text-[#49352d]/40 focus:border-white focus:ring-2 focus:ring-white/25"
         />
       </div>
 
-      <div className="mt-4 w-full max-w-xl rounded-3xl border border-white/25 bg-border p-5 shadow-[0_18px_50px_rgba(0,0,0,0.18)] sm:p-6">
+      <div className="mt-4 w-full max-w-xl rounded-3xl border border-white/25 bg-[#735d53] p-4 shadow-sm sm:p-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <label
             htmlFor="phone"
-            className="text-sm font-bold uppercase tracking-[0.18em] text-white/70"
+            className="text-sm font-bold uppercase tracking-[0.18em] text-white"
           >
             {t("tel")}
           </label>
@@ -209,7 +205,7 @@ export default function ConfirmationPage({phone}: {phone: string}) {
               setPhoneCountry(event.target.value as PhoneCountry)
             }
             aria-label={t("phone_country")}
-            className="shrink-0 rounded-2xl border border-white/20 bg-white/95 px-3 py-3 font-primary text-sm font-bold text-border outline-none transition focus:border-white focus:ring-2 focus:ring-white/25"
+            className="shrink-0 rounded-2xl border border-white/20 bg-white/95 px-3 py-3 font-primary text-sm font-bold text-[#49352d] outline-none transition focus:border-white focus:ring-2 focus:ring-white/25"
           >
             <option value="IL">🇮🇱 +972</option>
             <option value="FR">🇫🇷 +33</option>
@@ -223,7 +219,7 @@ export default function ConfirmationPage({phone}: {phone: string}) {
             onChange={(e) => setTel(e.target.value)}
             autoComplete="tel"
             inputMode="tel"
-            className="min-w-0 flex-1 resize-none rounded-2xl border border-white/20 bg-white/95 px-4 py-3 font-primary text-sm font-bold leading-6 text-border outline-none transition placeholder:text-border/40 focus:border-white focus:ring-2 focus:ring-white/25"
+            className="min-w-0 flex-1 resize-none rounded-2xl border border-white/20 bg-white/95 px-4 py-3 font-primary text-sm font-bold leading-6 text-[#49352d] outline-none transition placeholder:text-[#49352d]/40 focus:border-white focus:ring-2 focus:ring-white/25"
           />
         </div>
       </div>
@@ -236,27 +232,11 @@ export default function ConfirmationPage({phone}: {phone: string}) {
           className="mt-1 size-5 shrink-0 cursor-pointer accent-[#6f574e]"
         />
 
-        <span className="text-sm leading-6 text-white">
+        <span className="text-sm leading-6">
           <span className="font-bold">{t("conditions_btn")}</span>{" "}
           {t("conditions")}
         </span>
       </label>
-      <div className="flex flex-row gap-2 items-center justify-center mt-5">
-        <Link
-          href={"/reservation"}
-          className="text-center font-second text-4xl text-text border-none rounded-full bg-white/70 w-[140px] h-[50px] py-1"
-        >
-          <span className="inline-block translate-y-2">{t("previous")}</span>
-        </Link>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!conditionsAccepted || isLoading}
-          className={`text-center font-second text-4xl text-text border-none rounded-full bg-white/70 w-[140px] h-[50px] py-1 ${conditionsAccepted ? "bg-white/70 cursor-pointer" : "bg-white/30 cursor-not-allowed opacity-50"} `}
-        >
-          <span className="inline-block translate-y-2">{t("next")}</span>
-        </button>
-      </div>
-    </div>
+    </BookingStep>
   );
 }
