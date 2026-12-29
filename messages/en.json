@@ -1,7 +1,6 @@
 {
   "booking": {
     "step": "Step {step} of 4",
-    "estimate": "Estimated total",
     "back": "Back",
     "next": "Next",
     "confirm": "Confirm",

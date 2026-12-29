@@ -1,7 +1,6 @@
 {
   "booking": {
     "step": "שלב {step} מתוך 4",
-    "estimate": "סה״כ משוער",
     "back": "חזרה",
     "next": "הבא",
     "confirm": "אישור",

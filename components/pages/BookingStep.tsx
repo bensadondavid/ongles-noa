@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useBookingStore } from "@/store/booking-store";
 
 export function BookingChoice({
   name,
@@ -58,10 +57,6 @@ export default function BookingStep(props: StepProps) {
   const t = useTranslations("booking");
   const { step, title, children } = props;
   const previous = routes[step - 2];
-  // Per-nail options count once because the booking does not collect quantities.
-  const total = useBookingStore(({ prestations, options }) =>
-    [...prestations, ...options].reduce((sum, item) => sum + item.price, 0),
-  );
   const primary =
     "flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#49352d] px-3 text-white transition-colors hover:bg-[#61483e] disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -84,16 +79,6 @@ export default function BookingStep(props: StepProps) {
         </div>
       </header>
       {children}
-      <div
-        className="mt-4 flex items-center justify-between gap-2 px-2 text-sm"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {t("estimate")}{" "}
-        <bdi dir="ltr" className="text-lg tabular-nums">
-          {total} ₪
-        </bdi>
-      </div>
       <div className="mt-3 flex gap-2 text-sm sm:text-base">
         {previous && (
           <Link
