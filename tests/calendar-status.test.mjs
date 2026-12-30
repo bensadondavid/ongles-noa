@@ -20,5 +20,19 @@ test("distinguishes closed days from open days without a suitable slot", () => {
   assert.equal(calendarStatus(month, "2026-12-31", today, false), "closed");
   const saturday = "2027-01-02";
   const dates = new Set([saturday]);
-  assert.equal(calendarStatus({ dates, open: dates }, saturday, today, true), "closed");
+  assert.equal(
+    calendarStatus({ dates, open: dates }, saturday, today, true),
+    "closed",
+  );
+});
+
+import { canSelectDay } from "../lib/booking/calendar-status.ts";
+test("full dates stay selectable for waitlisting and normal dates stay selectable during a pause", () => {
+  assert.equal(canSelectDay("full", true), true);
+  assert.equal(canSelectDay("full", false), false);
+  for (const enabled of [true, false]) {
+    assert.equal(canSelectDay("available", enabled), true);
+    assert.equal(canSelectDay("closed", enabled), false);
+    assert.equal(canSelectDay(null, enabled), false);
+  }
 });

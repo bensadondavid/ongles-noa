@@ -7,6 +7,7 @@ import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { addMonths, endOfMonth, startOfMonth, format } from "date-fns";
 import {
   calendarStatus,
+  canSelectDay,
   type MonthAvailability,
 } from "@/lib/booking/calendar-status";
 import { WaitlistSignup } from "./WaitlistSignup";
@@ -32,15 +33,38 @@ export default function Reservations({
   const setDateStore = useBookingStore((state) => state.setDate);
   const setTimeStore = useBookingStore((state) => state.setTime);
   const prestation = useBookingStore((state) => state.prestations);
-  const selectedDate = dateStore ? new Date(dateStore) : undefined;
+  const selectedDate = dateStore
+    ? new Date(dateStore + "T12:00:00")
+    : undefined;
   const prestaLength = prestation.length;
 
-  const [hours, setHours] = useState<string[]>([]);
-  const [isLoadingHours, setIsLoadingHours] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [day, setDay] = useState<{
+    key: string;
+    availableHours: string[];
+    waitingHours: number[];
+    failed?: boolean;
+  }>();
+  const [waiting, setWaiting] = useState<number | null | undefined>();
+  const wait = useTranslations("waitlist");
+  const dayKey = dateStore + ":" + prestaLength;
+  const current = day?.key === dayKey ? day : undefined;
+  const hours = current?.availableHours ?? [];
+  const canWait = (date: string) =>
+    enabled && prestaLength <= 6 && !pausedDates.includes(date);
+  const waitingHours =
+    dateStore && canWait(dateStore) ? (current?.waitingHours ?? []) : [];
+  const choosingWait =
+    waiting !== undefined &&
+    (waiting === null
+      ? !hours.length && !!waitingHours.length
+      : waitingHours.includes(waiting));
   const [calendarMonth, setCalendarMonth] = useState(() =>
-    startOfMonth(new Date()),
+    startOfMonth(selectedDate ?? new Date()),
   );
-  const today = format(new Date(), "yyyy-MM-dd");
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Jerusalem",
+  });
   const [availability, setAvailability] = useState<
     (MonthAvailability & { key: string }) | null
   >(null);
@@ -78,30 +102,32 @@ export default function Reservations({
   }, [availabilityKey, prestaLength]);
 
   useEffect(() => {
-    if (!dateStore) return;
-
-    const getAvailableHours = async () => {
-      setIsLoadingHours(true);
-      try {
-        const response = await fetch("/api/search-time", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ dateStore, prestaLength }),
-        });
-        if (!response.ok) {
-          toast.error("error");
-          return;
-        }
-        const data = await response.json();
-        setHours(data.availableHours);
-      } finally {
-        setIsLoadingHours(false);
-      }
-    };
-    getAvailableHours();
-  }, [dateStore, prestaLength]);
+    if (!dateStore || !prestaLength) return;
+    const controller = new AbortController();
+    fetch("/api/search-time", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dateStore, prestaLength }),
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw Error();
+        return res.json();
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) setDay({ ...data, key: dayKey });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setDay({
+            key: dayKey,
+            availableHours: [],
+            waitingHours: [],
+            failed: true,
+          });
+      });
+    return () => controller.abort();
+  }, [dateStore, prestaLength, dayKey, retry]);
 
   const verifyResa = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!dateStore) {
@@ -114,7 +140,7 @@ export default function Reservations({
         },
       });
     }
-    if (!timeStore) {
+    if (!timeStore || !hours.includes(timeStore) || choosingWait) {
       e.preventDefault();
       return toast.error(t("time"), {
         style: {
@@ -127,7 +153,12 @@ export default function Reservations({
   };
 
   return (
-    <BookingStep title={t("title")} step={3} onNext={verifyResa}>
+    <BookingStep
+      title={t("title")}
+      step={3}
+      hideNext={choosingWait || (!!current && !hours.length)}
+      onNext={verifyResa}
+    >
       <div className="mx-auto flex w-full max-w-[21rem] flex-col gap-3 rounded-3xl border border-white/25 bg-[#806b61] pb-4 text-white shadow-[0_18px_45px_rgba(90,65,55,0.12)]">
         <Calendar
           locale={calendarLocale}
@@ -137,19 +168,34 @@ export default function Reservations({
           startMonth={startOfMonth(new Date())}
           endMonth={endOfMonth(addMonths(new Date(), 1))}
           month={calendarMonth}
-          onMonthChange={setCalendarMonth}
+          onMonthChange={(month) => {
+            setCalendarMonth(month);
+            setDateStore(null);
+            setTimeStore(null);
+            setWaiting(undefined);
+            setDay(undefined);
+          }}
           selected={selectedDate}
           onSelect={(date) => {
             if (!date) return;
-            setDateStore(format(date, "yyyy-MM-dd"));
+            const key = format(date, "yyyy-MM-dd");
+            setWaiting(undefined);
+            if (key !== dateStore) setDay(undefined);
+            else if (current?.failed) setRetry((i) => i + 1);
+            setDateStore(key);
             setTimeStore("");
           }}
           disabled={[
-            { before: new Date(), after: endOfMonth(addMonths(new Date(), 1)) },
-            { dayOfWeek: [6] },
-            (date) =>
-              monthData !== null &&
-              !monthData.dates.has(format(date, "yyyy-MM-dd")),
+            (date) => {
+              const key = format(date, "yyyy-MM-dd");
+              const status = calendarStatus(
+                monthData,
+                key,
+                today,
+                date.getDay() === 6,
+              );
+              return !canSelectDay(status, canWait(key));
+            },
           ]}
           classNames={{
             month_grid: "w-full table-fixed",
@@ -200,55 +246,87 @@ export default function Reservations({
           </span>
           <span>{booking("closed")}</span>
         </div>
-        <WaitlistSignup
-          enabled={enabled}
-          key={availabilityKey}
-          contact={contact}
-          count={prestaLength}
-          dates={
-            monthData
-              ? [...monthData.open]
-                  .filter(
-                    (day) =>
-                      !pausedDates.includes(day) &&
-                      calendarStatus(
-                        monthData,
-                        day,
-                        today,
-                        new Date(day).getUTCDay() === 6,
-                      ) === "full",
-                  )
-                  .sort()
-              : []
-          }
-        />
+        {enabled &&
+          monthData &&
+          [...monthData.open].some(
+            (d) =>
+              canWait(d) &&
+              !monthData.dates.has(d) &&
+              new Date(d).getUTCDay() !== 6,
+          ) && (
+            <p className="px-4 text-center text-xs font-normal">
+              {wait("hint")}
+            </p>
+          )}
       </div>
-      <div
+      <section
         aria-live="polite"
-        className="mx-auto mt-4 max-w-[21rem] rounded-2xl bg-[#faf6f2] p-3 text-center text-sm"
+        className="mx-auto mt-4 max-w-[21rem] rounded-3xl bg-[#faf6f2] p-4 font-sans text-sm font-normal text-[#49352d]"
       >
         {!dateStore ? (
-          <p>{booking("chooseDate")}</p>
-        ) : isLoadingHours ? (
+          <p className="text-center">{booking("chooseDate")}</p>
+        ) : !current ? (
           <div className="mx-auto size-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
-        ) : hours.length === 0 ? (
-          <p>{t("creneau")}</p>
+        ) : current.failed ? (
+          <button
+            type="button"
+            className="min-h-11 w-full underline"
+            onClick={() => {
+              setDay(undefined);
+              setRetry((i) => i + 1);
+            }}
+          >
+            {wait("error")}
+          </button>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
-            {hours.map((h) => (
-              <button
-                type="button"
-                key={h}
-                aria-pressed={timeStore === h}
-                onClick={() => setTimeStore(h)}
-                className="min-h-11 cursor-pointer rounded-xl border border-[#806b61]/40 tabular-nums hover:bg-[#eadbd0] aria-pressed:bg-[#49352d] aria-pressed:text-white"
-              >
-                {h}
-              </button>
-            ))}
-          </div>
+          <>
+            <h2 className="text-center text-base font-semibold first-letter:uppercase">
+              {selectedDate?.toLocaleDateString(locale, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+            </h2>
+            {hours.length > 0 ? (
+              <div className="mt-3 grid grid-cols-3 gap-2" dir="ltr">
+                {hours.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    aria-pressed={timeStore === h}
+                    onClick={() => {
+                      setWaiting(undefined);
+                      setTimeStore(h);
+                    }}
+                    className="min-h-11 rounded-xl border border-[#806b61]/40 bg-white font-semibold tabular-nums hover:bg-[#eadbd0] aria-pressed:bg-[#49352d] aria-pressed:text-white"
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              !waitingHours.length && (
+                <p className="mt-2 text-center">{t("creneau")}</p>
+              )
+            )}
+            {!!waitingHours.length && (
+              <WaitlistSignup
+                key={dayKey}
+                date={dateStore}
+                count={prestaLength}
+                contact={contact}
+                minutes={waitingHours}
+                flexible={!hours.length && waitingHours.length > 1}
+                value={choosingWait ? waiting : undefined}
+                onSelect={(minute) => {
+                  setTimeStore(null);
+                  setWaiting(minute);
+                }}
+              />
+            )}
+          </>
         )}
-      </div>
+      </section>
     </BookingStep>
   );
 }

@@ -181,3 +181,72 @@ test("waitlist numbers use one key for equivalent local and international format
   for (const phone of ["", "123", "abc", "0501234", "+9720501234567", "+336"])
     assert.throws(() => normalizeWaitlistPhone(phone));
 });
+
+import { dayHours, requestWindow } from "../lib/booking/waitlist-hours.ts";
+const mixedDay = {
+  rules: [
+    { startMin: 600, endMin: 960 },
+    { startMin: 600, endMin: 720 },
+  ],
+  slots: [
+    { time: "10:00", capacity: 1 },
+    { time: "14:00", capacity: 1 },
+  ],
+};
+test("partially booked days allow one occupied start and reject free, off-grid and stale choices", () => {
+  assert.deepEqual(dayHours(mixedDay, 1), {
+    availableHours: ["10:00", "14:00"],
+    waitingHours: [720],
+  });
+  for (const minute of [600, 660, 840, 960, null, undefined, "720"])
+    assert.equal(requestWindow(mixedDay, 1, minute), null);
+  assert.deepEqual(requestWindow(mixedDay, 1, 720), {
+    earliestMin: 720,
+    latestEndMin: 840,
+  });
+  assert.equal(
+    requestWindow(
+      { ...mixedDay, slots: [{ time: "12:00", capacity: 1 }] },
+      1,
+      720,
+    ),
+    null,
+  );
+});
+test("a flexible request requires a full day and a service must fit in one opening", () => {
+  assert.deepEqual(requestWindow({ ...mixedDay, slots: [] }, 1, null), {
+    earliestMin: 600,
+    latestEndMin: 960,
+  });
+  assert.deepEqual(dayHours(mixedDay, 2), {
+    availableHours: [],
+    waitingHours: [600, 720],
+  });
+  assert.equal(requestWindow(mixedDay, 2, 840), null);
+  assert.equal(
+    requestWindow(
+      {
+        rules: [
+          { startMin: 600, endMin: 720 },
+          { startMin: 720, endMin: 840 },
+        ],
+        slots: [],
+      },
+      2,
+      null,
+    ),
+    null,
+  );
+});
+test("exact waitlist alerts only match the chosen time and warning threshold", () => {
+  const exact = {
+    ...entry,
+    ...requestWindow(mixedDay, 1, 720),
+    warningDueAt: warningDueAt(slot.date, 720),
+  };
+  assert.equal(waitlistClaim(exact, due, null), null);
+  assert.ok(waitlistClaim(exact, exact.warningDueAt, null));
+  for (const startMin of [600, 719, 721, 840])
+    assert.equal(waitlistClaim(exact, due, { ...slot, startMin }), null);
+  assert.ok(waitlistClaim(exact, due, { ...slot, startMin: 720 }));
+});

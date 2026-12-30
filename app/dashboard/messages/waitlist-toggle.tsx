@@ -16,13 +16,24 @@ export function WaitlistToggle({
   const [pending, start] = useTransition();
   const [error, setError] = useState(false);
   return (
-    <section className="my-4 rounded-xl bg-[#f1e7e2] p-4 text-[#49352d]">
+    <section className="rounded-2xl border border-[#e4d6cd] bg-[#faf7f5] px-4 py-2 text-[#49352d]">
       <div className="flex items-center justify-between gap-3">
-        <strong>
-          Liste d’attente{" "}
-          {date && "du " + date.split("-").reverse().join("/") + " · "}
-          {enabled ? "activée" : "en pause"}
-        </strong>
+        <div className="text-sm">
+          <strong>
+            {date
+              ? "Liste d’attente du " + date.split("-").reverse().join("/")
+              : "Inscriptions et alertes"}
+          </strong>
+          <p className="text-xs text-[#72594e]">
+            {!globalEnabled
+              ? "Pause générale · choix appliqué à la reprise"
+              : enabled
+                ? date
+                  ? "Autorisées ce jour"
+                  : "Autorisées sauf les jours suspendus"
+                : "En pause · demandes conservées"}
+          </p>
+        </div>
         <button
           type="button"
           role="switch"
@@ -54,15 +65,6 @@ export function WaitlistToggle({
           </span>
         </button>
       </div>
-      <p className="text-sm">
-        {!globalEnabled
-          ? "Pause générale en cours. Ce choix prendra effet à la reprise."
-          : date && enabled
-            ? "Inscriptions possibles si la journée est complète."
-            : enabled
-              ? "Les clientes peuvent s’inscrire pour les journées complètes."
-              : "Inscriptions et alertes suspendues. Les demandes sont conservées et les clientes peuvent se retirer."}
-      </p>
       {error && (
         <p role="alert">Modification non confirmée. Actualise la page.</p>
       )}

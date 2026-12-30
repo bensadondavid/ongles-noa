@@ -55,6 +55,7 @@ export async function GET(req: NextRequest) {
     const localDate = DateTime.fromJSDate(rule.date).setZone(TIME_ZONE);
     if (localDate.startOf("day") <= now.startOf("day")) continue;
 
+    if (rule.endMin-rule.startMin < durationMin) continue;
     openDates.add(localDate.toFormat("yyyy-MM-dd"));
 
     for (let start = rule.startMin; start + durationMin <= rule.endMin; start += SLOT_MIN) {

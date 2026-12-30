@@ -18,7 +18,7 @@ and end time in the same update. No-shows are excluded from estimated revenue
 and visit frequency. Recorded payments remain independent of attendance.
 Neither action sends messages or schedules jobs.
 
-## Moving and copying bookings
+## Moving bookings
 
 From an appointment in the admin planning screen, **Déplacer** changes a
 future confirmed booking in a serializable transaction. The original ID,
@@ -27,14 +27,13 @@ time, opening hours and overlapping bookings again before committing.
 Reminders use the booking ID and start time. A late move can trigger the
 existing late reminder path. Tell the client about the change separately.
 
-**Dupliquer** prepares an editable booking using current active catalog
-items. Review the contact, services, options and new prices before confirming.
-Notes and payments are never copied.
-
 ## WhatsApp waitlist
 
 Migration `20261231180000_whatsapp_waitlist` adds the request table.
-Signed-in clients can select a full day on the reservation calendar,
+Signed-in clients can select a booked start on a partially or fully booked day.
+Only starts that fit the selected services within a single opening rule are
+eligible. A full day with multiple options also offers any start. Switching
+days discards the previous choice and consent. Clients can
 review their account name, email and prefilled phone, then consent to alerts.
 The admin list reads name and email from the linked account. The WhatsApp
 number is stored with the request and can be completed directly in the form.
@@ -43,11 +42,12 @@ The waitlist page after My appointments lists requests and supports withdrawal.
 The duration follows the selected services. Each account and normalized
 phone can have one request per local date.
 
-Use **Dashboard → Liste d’attente** or the daily planning count. Opening
+Use **Dashboard → Liste d’attente** or the daily planning count. Requests are grouped by day and ordered by time. Opening
 the list does not poll the database. Check availability, review the preview
 and confirm manually. This release schedules no automatic waitlist sends.
-The 48-hour warning is calculated from the first suitable opening time in
-Jerusalem. A compatible opening takes priority. An ambiguous send blocks
+The 48-hour warning uses the requested start in Jerusalem or the earliest
+eligible start for flexible requests. The exact window spans one service
+duration, so other times cannot trigger an opening alert. A compatible opening takes priority. An ambiguous send blocks
 retries. A confirmed failure allows manual retry. An accepted request
 means Meta accepted the message, without proof of delivery.
 

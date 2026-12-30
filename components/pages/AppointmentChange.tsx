@@ -29,19 +29,13 @@ export type BookingSource = {
 
 export function AppointmentChange({
   source,
-  moving,
-  schedule,
   onClose,
   onSaved,
-  onCopy,
   onConflict,
 }: {
   source: BookingSource;
-  moving: boolean;
-  schedule: Schedule;
   onClose: () => void;
   onSaved: (date: string) => void;
-  onCopy: (date: string, time: string) => void;
   onConflict: () => void;
 }) {
   const [available, setAvailable] = useState<Schedule | null>(null);
@@ -50,7 +44,6 @@ export function AppointmentChange({
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   useEffect(() => {
-    if (!moving) return;
     const controller = new AbortController();
     fetch(
       "/api/dashboard/manual-appointments?moving=" +
@@ -66,8 +59,8 @@ export function AppointmentChange({
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [moving, source.id]);
-  const days = moving ? available : schedule;
+  }, [source.id]);
+  const days = available;
   const count =
     (Date.parse(source.endsAt) - Date.parse(source.startsAt)) /
     60000 /
@@ -89,7 +82,6 @@ export function AppointmentChange({
     format(parseISO(day), "EEEE d MMMM yyyy", { locale: fr });
   async function confirm() {
     if (saving || !times.some((slot) => slot.time === time)) return;
-    if (!moving) return onCopy(date, time);
     setSaving(true);
     try {
       const response = await fetch("/api/dashboard/manual-appointments", {
@@ -130,18 +122,15 @@ export function AppointmentChange({
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#faf7f5] text-[#49352d]">
         <DialogHeader>
-          <DialogTitle>
-            {moving ? "Déplacer le rendez-vous" : "Dupliquer le rendez-vous"}
-          </DialogTitle>
+          <DialogTitle>Déplacer le rendez-vous</DialogTitle>
           <DialogDescription className="text-[#6f574e]">
             {source.customerName} · {label(source.date)} à {source.startTime} ·{" "}
             {(count * SLOT_MIN) / 60} h
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm">
-          {moving
-            ? "Le créneau initial reste réservé jusqu’à la confirmation. Préviens la cliente du changement."
-            : "L’original reste inchangé. Vérifie les prestations et les tarifs actuels à l’étape suivante."}
+          Le créneau initial reste réservé jusqu’à la confirmation. Préviens la
+          cliente du changement.
         </p>
         {failed ? (
           <p role="alert">Disponibilités indisponibles. Rouvre la fenêtre.</p>
@@ -190,11 +179,7 @@ export function AppointmentChange({
               onClick={confirm}
               className="min-h-11 rounded-full bg-[#6f574e] px-4 text-white disabled:opacity-50"
             >
-              {saving
-                ? "Déplacement…"
-                : moving
-                  ? "Confirmer le déplacement"
-                  : "Vérifier la copie"}
+              {saving ? "Déplacement…" : "Confirmer le déplacement"}
             </button>
           </>
         )}

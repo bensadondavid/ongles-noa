@@ -4,9 +4,7 @@ import { useState } from "react";
 import { CalendarPlus, Check, Clock3, Search, UserRound, UserRoundPlus } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
-import type { BookingSource } from "./AppointmentChange";
-import { itemNames } from "@/lib/booking/appointment-pricing";
-import { duplicateIds, nextSlot, type Schedule } from "@/lib/booking/admin-schedule";
+import { nextSlot, type Schedule } from "@/lib/booking/admin-schedule";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,8 +16,7 @@ import {
 type User = { id: string; name: string; email: string; phone: string | null };
 type CatalogItem = { id: string; name: string; isActive:boolean; price: number };
 
-export function AdminAppointmentForm({ copy, date, users, services, options, onCreated, initialUserId, initialTime, schedule, onClose, onConflict }: {
-  copy: BookingSource | null;
+export function AdminAppointmentForm({ date, users, services, options, onCreated, initialUserId, initialTime, schedule, onClose, onConflict }: {
   date: string;
   users: User[];
   services: CatalogItem[];
@@ -31,24 +28,17 @@ export function AdminAppointmentForm({ copy, date, users, services, options, onC
   onClose: () => void;
   onConflict: () => void;
 }) {
-  const [customerKind, setCustomerKind] = useState<"registered" | "guest">(copy && !copy.userId ? "guest" : "registered");
+  const [customerKind, setCustomerKind] = useState<"registered" | "guest">("registered");
   const [userId, setUserId] = useState(initialUserId ?? "");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
   const [bookingDate, setBookingDate] = useState(date);
   const [userQuery, setUserQuery] = useState("");
-  const [name, setName] = useState(copy?.customerName ?? "");
-  const [email, setEmail] = useState(copy?.customerEmail ?? "");
-  const [phone, setPhone] = useState(copy?.customerPhone ?? users.find((user) => user.id === initialUserId)?.phone ?? "");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState(users.find((user) => user.id === initialUserId)?.phone ?? "");
   const [phoneCountry, setPhoneCountry] = useState<"IL" | "FR">(phone.startsWith("+33") ? "FR" : "IL");
-  const [defaults] = useState(() => {
-    const names = itemNames(copy?.appointmentItem,"prestations");
-    const extras = itemNames(copy?.appointmentOption,"options");
-    const selected = duplicateIds(names,services);
-    const additional = duplicateIds(extras,options);
-    return {selected, additional, missing: selected.length !== names.length || additional.length !== extras.length};
-  });
-  const [serviceIds, setServiceIds] = useState(defaults.selected);
-  const [optionIds, setOptionIds] = useState(defaults.additional);
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
+  const [optionIds, setOptionIds] = useState<string[]>([]);
   const [time, setTime] = useState(initialTime);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -115,9 +105,6 @@ export function AdminAppointmentForm({ copy, date, users, services, options, onC
         </DialogHeader>
         <form onSubmit={submit} className="min-h-0 min-w-0 space-y-5 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] wrap-anywhere sm:p-6">
           <section className="space-y-4">
-            {copy && <p className="rounded-xl bg-white p-3 text-sm">Copie du {format(parseISO(copy.date),"dd/MM/yyyy")} · Tarifs actuels. Les notes et paiements ne sont pas repris.
-              {defaults.missing && <strong className="block text-[#873e49]">Des prestations ou options ne sont plus disponibles. Vérifie la sélection.</strong>}
-            </p>}
             <SectionTitle number="1" title="Cliente" />
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-background/30 p-1">
               <button type="button" onClick={() => { setCustomerKind("registered"); setPhone(selectedUser?.phone ?? ""); }} aria-pressed={customerKind === "registered"} className={`flex items-center justify-center min-h-11 gap-1 rounded-lg px-1 py-2 text-sm sm:gap-2 font-semibold transition ${customerKind === "registered" ? "bg-white shadow-sm" : "hover:bg-white/60"}`}><UserRound className="hidden size-4 min-[400px]:block" /> Déjà inscrite</button>

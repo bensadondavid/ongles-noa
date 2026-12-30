@@ -9,6 +9,7 @@ import { verifSession } from "@/lib/auth/verif-session";
 import { prisma } from "@/lib/data/prisma";
 import { normalizeWaitlistPhone } from "@/lib/phone";
 import { TIME_ZONE, SLOT_MIN } from "@/lib/booking/admin-schedule";
+import { requestWindow } from "@/lib/booking/waitlist-hours";
 import { waitlistDay } from "@/lib/booking/waitlist-day";
 import { warningDueAt } from "@/lib/booking/waitlist";
 import { Prisma } from "@/lib/data/prisma/client";
@@ -22,12 +23,23 @@ export async function myRequests() {
       revokedAt: null,
       requestedDate: { gte: new Date(now.toISODate()!) },
     },
-    select: { id: true, requestedDate: true, phone: true },
+    select: {
+      id: true,
+      requestedDate: true,
+      phone: true,
+      earliestMin: true,
+      latestEndMin: true,
+      durationMin: true,
+    },
     orderBy: { requestedDate: "asc" },
   });
   return records.map((row) => ({
     id: row.id,
     phone: row.phone,
+    minute:
+      row.latestEndMin - row.earliestMin === row.durationMin
+        ? row.earliestMin
+        : null,
     date: row.requestedDate.toISOString().slice(0, 10),
   }));
 }
@@ -46,6 +58,7 @@ export async function joinWaitlist(
   count: number,
   consent: boolean,
   displayedPhone: string,
+  minute: number | null,
 ) {
   const { user } = await verifSession();
   if (
@@ -78,12 +91,9 @@ export async function joinWaitlist(
     return "phone";
   }
   const durationMin = count * SLOT_MIN;
-  const { rules, slots } = await waitlistDay(date);
-  const possible = rules.filter((r) => r.endMin - r.startMin >= durationMin);
-  if (!possible.length || slots.some((s) => s.capacity >= count))
-    return "invalid";
-  const earliestMin = Math.min(...possible.map((r) => r.startMin));
-  const latestEndMin = Math.max(...possible.map((r) => r.endMin));
+  const window = requestWindow(await waitlistDay(date), count, minute);
+  if (!window) return "invalid";
+  const { earliestMin, latestEndMin } = window;
   const locale = z.enum(["fr", "he", "en"]).parse(await getLocale());
   const data = {
     userId: user.id,

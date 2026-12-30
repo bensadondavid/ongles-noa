@@ -1,4 +1,4 @@
-import { WaitlistSignup } from "@/components/pages/WaitlistSignup";
+import { MyWaitlist } from "@/components/pages/WaitlistSignup";
 import { myRequests } from "../reservation/waitlist";
 import { prisma } from "@/lib/data/prisma";
 
@@ -8,6 +8,6 @@ export default async function WaitlistPage() {
     where: { id: 1 },
   });
   return (
-    <WaitlistSignup initialRequests={requests} enabled={settings.enabled} />
+    <MyWaitlist initialRequests={requests} enabled={settings.enabled} />
   );
 }

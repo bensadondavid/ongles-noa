@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getAppointmentDisplayStatus } from "../lib/booking/appointment-display-status.ts";
 import { dailyRevenue } from "../lib/booking/revenue.ts";
 import { DateTime } from "luxon";
-import { buildSchedule, nextSlot, TIME_ZONE, duplicateIds, moveTarget } from "../lib/booking/admin-schedule.ts";
+import { buildSchedule, nextSlot, TIME_ZONE, moveTarget } from "../lib/booking/admin-schedule.ts";
 
 const now = DateTime.fromISO("2026-12-31T09:00", { zone: TIME_ZONE });
 const rule = (day, start, end) => ({
@@ -70,14 +70,4 @@ test("moving keeps the original duration and uses Jerusalem time", () => {
     assert.equal(moveTarget({...visit, status}, "2027-01-02", "10:00", now), null);
   }
   assert.equal(moveTarget(booking(9,11,"CONFIRMED"), "2027-01-02", "10:00", now), null);
-});
-
-test("copies only unambiguous active catalog items", () => {
-  const catalog = [
-    {id:"a",name:"Gel",isActive:true},
-    {id:"b",name:"Old",isActive:false},
-    {id:"c",name:"Other",isActive:true},
-    {id:"d",name:"Other",isActive:true},
-  ];
-  assert.deepEqual(duplicateIds(["Gel","Old","Other","Unknown"],catalog),["a"]);
 });

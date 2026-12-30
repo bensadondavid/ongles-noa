@@ -15,3 +15,11 @@ export function calendarStatus(
   if (month.dates.has(key)) return "available";
   return month.open.has(key) ? "full" : "closed";
 }
+
+// A pending waitlist form must never lock navigation to another bookable day.
+export function canSelectDay(
+  status: ReturnType<typeof calendarStatus>,
+  waitlistOpen: boolean,
+) {
+  return status === "available" || (status === "full" && waitlistOpen);
+}

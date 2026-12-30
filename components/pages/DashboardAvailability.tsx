@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { CalendarOff, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { blackgold } from "@/lib/fonts/fonts";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
@@ -55,7 +55,7 @@ function AppointmentCard({
 }: {
   appointment: Appointment;
   catalog: Catalog; onSaved: () => void; amount: number; missing: boolean;
-  onChange: (moving:boolean) => void;
+  onChange: () => void;
   onCancel?: (id: string) => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -119,9 +119,8 @@ function AppointmentCard({
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {appointment.status === "CONFIRMED" && Date.parse(appointment.startsAt) > currentTime.getTime() && (
-              <button type="button" onClick={() => onChange(true)} className="min-h-11 rounded-xl bg-[#6f574e] px-3 text-white">Déplacer</button>
+              <button type="button" onClick={onChange} className="min-h-11 rounded-xl bg-[#6f574e] px-3 text-white">Déplacer</button>
             )}
-            <button type="button" onClick={() => onChange(false)} className="min-h-11 rounded-xl border border-[#cdbbb2] bg-white px-3">Dupliquer</button>
           </div>
           {(displayStatus.key === "COMPLETED" || missed) && (
             <button type="button" disabled={saving} onClick={changeAttendance}
@@ -159,8 +158,7 @@ export default function DashboardAvailability({
   const [settings,setSettings]=useState<{enabled:boolean;pausedDates:string[]}>();
   const [waiting, setWaiting] = useState<Record<string,number>>({});
   const [schedule, setSchedule] = useState<Schedule>({});
-  const [change, setChange] = useState<{source:Appointment; moving:boolean} | null>(null);
-  const [copy, setCopy] = useState<(Appointment & {targetDate:string}) | null>(null);
+  const [change, setChange] = useState<Appointment | null>(null);
   const [bookingTime, setBookingTime] = useState("");
   const [selectedDate, setSelectedDate] = useState(month);
   const [startTime, setStartTime] = useState("09:00");
@@ -175,7 +173,6 @@ export default function DashboardAvailability({
   }
   function finishBooking(date:string) {
     setChange(null);
-    setCopy(null);
     setBookingTime("");
     showDay(date);
     setReloadIndex(i=>i+1);
@@ -239,7 +236,7 @@ export default function DashboardAvailability({
   };
   function editorProps(appointment: Appointment) {
     const price = priceAppointment(appointment, services, options);
-    return { onChange: (moving:boolean) => setChange({source:appointment,moving}), catalog, amount: price.amount, missing: !!price.missingPrices, onSaved: () => setReloadIndex(i => i + 1) };
+    return { onChange: () => setChange(appointment), catalog, amount: price.amount, missing: !!price.missingPrices, onSaved: () => setReloadIndex(i => i + 1) };
   }
   const revenue = dailyRevenue(pricedAppointments, selectedKey);
 
@@ -311,6 +308,7 @@ export default function DashboardAvailability({
   };
 
   const closeDay = async () => {
+    if (!window.confirm(`Fermer le ${format(selectedDate, "dd/MM/yyyy")} ? Les horaires d’ouverture seront supprimés. Les rendez-vous existants seront conservés.`)) return;
     try {
       const res = await fetch(
         `/api/dashboard/availability?date=${selectedKey}`,
@@ -400,31 +398,24 @@ export default function DashboardAvailability({
             <span className="rounded-md bg-[#dee6f3] px-2 py-1 text-[#34547f]">Effectué</span>
             <span className="rounded-md bg-[#f4d8d4] px-2 py-1 text-[#873e49]">Complet</span>
             <span>Fermé</span>
-            <Link prefetch={false} href="/dashboard/waitlist" className="underline underline-offset-2">● Liste d’attente</Link>
           </div>
           {client && <p className="mx-3 rounded-2xl bg-white/90 px-3 py-2 text-center text-sm text-[#4f3b34] wrap-anywhere">Réservation pour {client.name}</p>}
           {change && <AppointmentChange
-            source={change.source} moving={change.moving} schedule={schedule}
+            source={change}
             onClose={() => setChange(null)}
             onSaved={finishBooking}
             onConflict={() => {setChange(null); setReloadIndex(i=>i+1);}}
-            onCopy={(date,time) => {
-              setCopy({...change.source,targetDate:date});
-              setChange(null);
-              setBookingTime(time);
-            }}
           />}
           {bookingTime && (
             <AdminAppointmentForm
-              date={copy?.targetDate ?? selectedKey}
+              date={selectedKey}
               initialTime={bookingTime}
               users={users}
               services={services.filter(item => item.isActive)}
               options={options.filter(item => item.isActive)}
-              initialUserId={copy ? copy.userId ?? undefined : bookingUserId}
-              copy={copy}
+              initialUserId={bookingUserId}
               schedule={loading || failed ? {} : schedule}
-              onClose={() => {setCopy(null); setBookingTime("");}}
+              onClose={() => setBookingTime("")}
               onConflict={() => setReloadIndex(index => index + 1)}
               onCreated={finishBooking}
             />
@@ -442,10 +433,6 @@ export default function DashboardAvailability({
             )}
           </div>
 
-          {!loading && !failed && settings && selectedKey >= today && (
-            <WaitlistToggle key={selectedKey} date={selectedKey} enabled={!settings.pausedDates.includes(selectedKey)} globalEnabled={settings.enabled} onChange={setSettings} />
-          )}
-          {!loading && !failed && !!waiting[selectedKey] && <Link prefetch={false} className="mb-3 inline-block rounded-full bg-[#f1e7e2] px-4 py-2 text-sm text-[#6f574e]" href={`/dashboard/waitlist?date=${selectedKey}`}>{waiting[selectedKey]} en attente →</Link>}
           {loading ? <p>Chargement…</p> : failed ? (
             <button type="button" className="underline" onClick={() => setReloadIndex(i => i + 1)}>Recharger le planning</button>
           ) : (
@@ -478,7 +465,7 @@ export default function DashboardAvailability({
                   );
                 })}
               </ul>
-              <section className="@container mt-5 border-t border-white/30 px-1 pt-4">
+              <section className="@container mt-4 rounded-2xl border border-white/25 bg-white/10 p-3 sm:p-4">
                 <h3 className="mb-3 font-primary text-lg font-bold">Horaires d’ouverture</h3>
                 <ul className="mb-3 flex flex-wrap gap-2">
                   {dayRules.length === 0 && (
@@ -537,13 +524,26 @@ export default function DashboardAvailability({
                 </div>
 
                 {isOpen && (
-                  <Button variant="ghost" className="mt-2 w-full rounded-full text-sm text-white underline underline-offset-4 hover:bg-white/10 hover:text-white" onClick={closeDay}>
+                  <Button variant="outline" className="mt-4 min-h-11 w-full gap-2 rounded-xl border-[#e5c9c5] bg-[#fcf3f0] text-sm font-semibold text-[#873e49] hover:bg-[#f4d8d4] hover:text-[#71313b]" onClick={closeDay}>
+                    <CalendarOff className="size-4" aria-hidden />
                     Fermer toute la journée
                   </Button>
                 )}
 
               </section>
 
+              {settings && selectedKey >= today && (
+                <div className="mt-4">
+                  <WaitlistToggle key={selectedKey} date={selectedKey}
+                    enabled={!settings.pausedDates.includes(selectedKey)}
+                    globalEnabled={settings.enabled} onChange={setSettings} />
+                </div>
+              )}
+              {!!waiting[selectedKey] && (
+                <Link prefetch={false} className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-[#f1e7e2] px-4 text-sm font-semibold text-[#6f574e]" href={`/dashboard/waitlist?date=${selectedKey}`}>
+                  {waiting[selectedKey]} en attente →
+                </Link>
+              )}
               {cancelledDayAppointments.length > 0 && <div className="mt-4 border-t border-white/30 pt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-primary text-base">Rendez-vous annulés</h3>

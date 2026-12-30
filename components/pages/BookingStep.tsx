@@ -48,6 +48,7 @@ type StepProps = {
 } & (
   | {
       step: 1 | 2 | 3;
+      hideNext?: boolean;
       onNext?: React.MouseEventHandler<HTMLAnchorElement>;
     }
   | { step: 4; onSubmit: () => void; disabled: boolean }
@@ -98,7 +99,7 @@ export default function BookingStep(props: StepProps) {
           >
             {t("confirm")}
           </button>
-        ) : (
+        ) : props.hideNext ? null : (
           <Link
             href={routes[props.step]}
             onClick={props.onNext}

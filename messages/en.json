@@ -4,7 +4,6 @@
     "title": "Waiting list",
     "confirm": "Withdraw this request and stop alerts?",
     "leave": "Withdraw",
-    "choose": "Choose a fully booked day",
     "agree": "I agree to receive a WhatsApp opening alert and a 48-hour notice at {phone} for this date. I can withdraw here at any time.",
     "join": "Join waiting list",
     "joined": "Request saved. No booking was made.",
@@ -12,12 +11,14 @@
     "invalid": "Check availability again. This day is no longer eligible.",
     "number": "WhatsApp number",
     "phone": "Enter an Israeli number or include the international calling code.",
-    "hint": "Get a WhatsApp alert when a spot opens up.",
+    "hint": "Select a fully booked date to join the waiting list.",
     "none": "No current requests.",
     "services": "Choose services",
-    "instructions": "To join, select your services and then a fully booked day on the calendar.",
-    "empty": "No other fully booked days this month.",
-    "error": "Unable to check the list. Try again."
+    "instructions": "Choose your services, then select a date and time on the calendar. A request does not reserve a slot.",
+    "error": "Unable to check the list. Try again.",
+    "pick": "Choose a booked time. We’ll send a WhatsApp alert if it opens up.",
+    "any": "Any time",
+    "manage": "View my requests"
   },
   "booking": {
     "step": "Step {step} of 4",

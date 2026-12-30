@@ -4,7 +4,6 @@
     "title": "Liste d’attente",
     "confirm": "Retirer cette demande et arrêter les alertes ?",
     "leave": "Retirer",
-    "choose": "Choisir une journée complète",
     "agree": "J’accepte de recevoir sur WhatsApp au {phone} une alerte en cas de place libre et un avis à 48 h pour cette date. Je peux me retirer ici à tout moment.",
     "join": "Rejoindre la liste",
     "joined": "Demande enregistrée, sans réservation.",
@@ -12,12 +11,14 @@
     "invalid": "Vérifie les disponibilités, cette journée ne convient plus.",
     "number": "Numéro WhatsApp",
     "phone": "Indique un numéro israélien ou un numéro avec indicatif international.",
-    "hint": "Une place se libère ? Reçois une alerte WhatsApp.",
+    "hint": "Tu peux aussi choisir un jour complet pour rejoindre la liste d’attente.",
     "none": "Aucune demande en cours.",
     "services": "Choisir mes prestations",
-    "instructions": "Pour rejoindre la liste, sélectionne tes prestations puis une journée complète sur le calendrier.",
-    "empty": "Aucune autre journée complète ce mois-ci.",
-    "error": "Impossible de vérifier la liste. Réessaie."
+    "instructions": "Choisis tes prestations, puis la date et l’heure souhaitées sur le calendrier. Une demande ne réserve pas de créneau.",
+    "error": "Impossible de vérifier la liste. Réessaie.",
+    "pick": "Choisis un horaire déjà pris. Si une place se libère, tu recevras un WhatsApp.",
+    "any": "Peu importe l’heure",
+    "manage": "Voir mes demandes"
   },
   "booking": {
     "step": "Étape {step} sur 4",
