@@ -142,11 +142,42 @@ test("paused and missing settings block new signups and claims without running w
     const tx = {
       $queryRaw: async (sql) => {
         assert.match(sql[0], /FOR SHARE/);
-        return enabled === undefined ? [] : [{ enabled }];
+        return enabled === undefined ? [] : [{ enabled, pausedDates: [] }];
       },
     };
-    const result = await whileWaitlistOpen(tx, async () => ++calls);
+    const result = await whileWaitlistOpen(
+      tx,
+      "2027-01-15",
+      async () => ++calls,
+    );
     assert.equal(calls, enabled ? 1 : 0);
     assert.equal(result, enabled ? 1 : null);
   }
+});
+
+import { normalizeWaitlistPhone } from "../lib/phone.ts";
+test("a day pause only blocks the selected local date", async () => {
+  const tx = {
+    $queryRaw: async () => [{ enabled: true, pausedDates: ["2027-01-15"] }],
+  };
+  assert.equal(
+    await whileWaitlistOpen(tx, "2027-01-15", async () => assert.fail()),
+    null,
+  );
+  assert.equal(
+    await whileWaitlistOpen(tx, "2027-01-16", async () => true),
+    true,
+  );
+});
+test("waitlist numbers use one key for equivalent local and international formats", () => {
+  for (const phone of [
+    "050-123-4567",
+    "+972 50 1234567",
+    "00972501234567",
+    "972501234567",
+  ])
+    assert.equal(normalizeWaitlistPhone(phone), "972501234567");
+  assert.equal(normalizeWaitlistPhone("+33 6 12 34 56 78"), "33612345678");
+  for (const phone of ["", "123", "abc", "0501234", "+9720501234567", "+336"])
+    assert.throws(() => normalizeWaitlistPhone(phone));
 });

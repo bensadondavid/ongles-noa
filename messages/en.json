@@ -10,7 +10,12 @@
     "joined": "Request saved. No booking was made.",
     "duplicate": "A request already exists for this date.",
     "invalid": "Check availability again. This day is no longer eligible.",
-    "phone": "Check your phone number in your profile.",
+    "number": "WhatsApp number",
+    "phone": "Enter an Israeli number or include the international calling code.",
+    "hint": "Get a WhatsApp alert when a spot opens up.",
+    "none": "No current requests.",
+    "services": "Choose services",
+    "instructions": "To join, select your services and then a fully booked day on the calendar.",
     "empty": "No other fully booked days this month.",
     "error": "Unable to check the list. Try again."
   },

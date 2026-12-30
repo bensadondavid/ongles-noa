@@ -35,11 +35,15 @@ Notes and payments are never copied.
 
 Migration `20261231180000_whatsapp_waitlist` adds the request table.
 Signed-in clients can select a full day on the reservation calendar,
-consent to alerts for their profile number and withdraw at any time.
+review their account name, email and prefilled phone, then consent to alerts.
+The admin list reads name and email from the linked account. The WhatsApp
+number is stored with the request and can be completed directly in the form.
+Changing the number clears consent and leaves the profile unchanged.
+The waitlist page after My appointments lists requests and supports withdrawal.
 The duration follows the selected services. Each account and normalized
 phone can have one request per local date.
 
-Use **WhatsApp → Liste d’attente** or the daily planning count. Opening
+Use **Dashboard → Liste d’attente** or the daily planning count. Opening
 the list does not poll the database. Check availability, review the preview
 and confirm manually. This release schedules no automatic waitlist sends.
 The 48-hour warning is calculated from the first suitable opening time in
@@ -52,6 +56,8 @@ configure approved localized Meta templates before sending. Set
 `WHATSAPP_WAITLIST_SLOT_TEMPLATE` for the opening (body parameters date and
 time) and `WHATSAPP_WAITLIST_WARNING_TEMPLATE` for the warning (date only).
 The preview displays the template name, locale and parameters.
+After Meta approval, set `WHATSAPP_WAITLIST_SLOT_TEMPLATE=waitlist_slot_available_v2`
+and `WHATSAPP_WAITLIST_WARNING_TEMPLATE=waitlist_48h_notice_v2`.
 
 ## WhatsApp inbox
 
@@ -127,10 +133,16 @@ See the [WhatsApp setup and testing guide](docs/whatsapp.md) and
 ## Waitlist administration and performance
 
 Migration `20261231200000_waitlist_switch` initializes the global waitlist
-switch to enabled. Use **WhatsApp → Liste d’attente** to pause new requests
+switch to enabled. Use **Dashboard → Liste d’attente** to pause new requests
 and notice claims. Previously claimed sends can finish. Existing records and
 withdrawals remain available. New signups trigger an admin Web Push after
 commit. Tapping it opens requests for that date in the installed dashboard.
+
+Migration `20261231210000_waitlist_days` adds an empty array of paused
+Jerusalem dates. Select a day in the dashboard calendar or filter
+`/dashboard/waitlist` by date to pause signups and sends for that day.
+The global pause overrides daily settings. Writes lock the settings row
+and discard past exceptions. No new scheduled jobs or Blob storage are needed.
 
 See the [performance audit](docs/performance-audit-2026-12-31.md) and
 [waitlist template copy](docs/waitlist-templates.md).

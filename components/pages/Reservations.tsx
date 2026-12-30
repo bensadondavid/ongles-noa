@@ -15,10 +15,12 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
 export default function Reservations({
-  phone,
+  contact,
+  pausedDates,
   enabled,
 }: {
-  phone: string;
+  pausedDates: string[];
+  contact: { name: string; email: string; phone: string };
   enabled: boolean;
 }) {
   const locale = useLocale();
@@ -201,13 +203,14 @@ export default function Reservations({
         <WaitlistSignup
           enabled={enabled}
           key={availabilityKey}
-          phone={phone}
+          contact={contact}
           count={prestaLength}
           dates={
             monthData
               ? [...monthData.open]
                   .filter(
                     (day) =>
+                      !pausedDates.includes(day) &&
                       calendarStatus(
                         monthData,
                         day,

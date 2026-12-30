@@ -108,6 +108,7 @@ export function Inbox({
   storageReady,
   storedBytes,
   initialTime,
+  initialPhone,
   initialClientId,
   initialUnread,
 }: {
@@ -115,15 +116,18 @@ export function Inbox({
   storageReady: boolean;
   storedBytes: number;
   initialTime: Date;
+  initialPhone?: string;
   initialClientId: string;
   initialUnread: boolean;
 }) {
   const [now, setNow] = useState(initialTime);
   const [unreadOnly, setUnreadOnly] = useState(initialUnread);
   const unreadCount = contacts.filter((c) => c.unread > 0).length;
-  const linked = initialClientId
-    ? contacts.find((c) => c.clientId === initialClientId)
-    : undefined;
+  const linked = initialPhone
+    ? contacts.find((c) => c.phone === initialPhone)
+    : initialClientId
+      ? contacts.find((c) => c.clientId === initialClientId)
+      : undefined;
   const [selected, select] = useState(linked?.phone ?? "");
   const [search, setSearch] = useState("");
   const router = useRouter();
@@ -219,7 +223,7 @@ export function Inbox({
             <Link
               prefetch={false}
               className="inline-flex min-h-10 items-center rounded-full bg-[#f1e7e2] px-2.5 text-[#6f574e]"
-              href="/dashboard/messages?waitlist=all"
+              href="/dashboard/waitlist"
             >
               Liste d’attente
             </Link>

@@ -33,7 +33,7 @@ export async function Waitlist({ filter }: { filter: string }) {
   const until = selected
     ? from.plus({ days: 1 })
     : from.plus({ months: 2 }).startOf("month");
-  const [rows, { enabled }] = await Promise.all([
+  const [rows, { enabled, pausedDates }] = await Promise.all([
     listRequests(from.toJSDate(), until.toJSDate()),
     prisma.waitlistSettings.findUniqueOrThrow({ where: { id: 1 } }),
   ]);
@@ -41,37 +41,39 @@ export async function Waitlist({ filter }: { filter: string }) {
     <main className="mx-auto w-full max-w-3xl px-3 pb-10 pt-16 font-sans text-[#49352d]">
       <div className="rounded-3xl border border-[#cdbbb2] bg-[#faf7f5] p-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-primary text-xl font-bold">WhatsApp</h1>
-          <form action="/dashboard/messages" method="get">
-            <input type="hidden" name="waitlist" value="all" />
+          <h1 className="font-primary text-xl font-bold">
+            Liste d’attente ({rows.length})
+          </h1>
+          <form action="/dashboard/waitlist" method="get">
             <button className="p-2 text-sm underline">
               {selected ? "Toutes les dates" : "Actualiser"}
             </button>
           </form>
         </div>
-        <nav className="my-4 flex flex-wrap gap-1 text-sm">
-          <Link
-            prefetch={false}
-            className="rounded-full bg-[#f1e7e2] px-3 py-3"
-            href="/dashboard/messages"
-          >
-            Toutes
-          </Link>
-          <Link
-            prefetch={false}
-            className="rounded-full bg-[#f1e7e2] px-3 py-3"
-            href="/dashboard/messages?unread=1"
-          >
-            Non lues
-          </Link>
-          <span
-            aria-current="page"
-            className="rounded-full bg-[#6f574e] px-3 py-3 text-white"
-          >
-            Liste d’attente ({rows.length})
-          </span>
-        </nav>
+        <form
+          action="/dashboard/waitlist"
+          className="my-3 flex flex-wrap items-center gap-2"
+        >
+          <input
+            aria-label="Jour souhaité"
+            type="date"
+            name="date"
+            defaultValue={selected ?? ""}
+            required
+            className="min-h-11 rounded-xl border border-[#cdbbb2] bg-white px-3"
+          />
+          <button className="min-h-11 rounded-xl bg-[#6f574e] px-4 text-white">
+            Voir le jour
+          </button>
+        </form>
         <WaitlistToggle enabled={enabled} />
+        {selected && selected >= today && (
+          <WaitlistToggle
+            enabled={!pausedDates.includes(selected)}
+            globalEnabled={enabled}
+            date={selected}
+          />
+        )}
         {selected && (
           <h2 className="mb-3 font-semibold">
             {from.setLocale("fr").toFormat("cccc d MMMM yyyy")}
@@ -84,6 +86,9 @@ export async function Waitlist({ filter }: { filter: string }) {
         )}
         <div className="divide-y divide-[#cdbbb2]">
           {rows.map((row) => {
+            const paused = pausedDates.includes(
+              row.requestedDate.toISOString().slice(0, 10),
+            );
             const state = requestState(row, now);
             const tone =
               state === "failed"
@@ -113,6 +118,7 @@ export async function Waitlist({ filter }: { filter: string }) {
                     className={`max-w-[40%] rounded-xl px-2 py-1 text-center text-xs font-semibold ${tone}`}
                   >
                     {labels[state]}
+                    {paused && " · Jour suspendu"}
                   </span>
                   <ChevronDown
                     size={16}
@@ -120,9 +126,22 @@ export async function Waitlist({ filter }: { filter: string }) {
                   />
                 </summary>
                 <div className="mb-4 rounded-xl bg-[#f1e7e2]/70 p-3 text-sm leading-6">
+                  <a
+                    className="block w-fit break-all underline underline-offset-2"
+                    href={`mailto:${row.email}`}
+                  >
+                    {row.email}
+                  </a>
                   <p>
-                    +{row.phone} · Durée souhaitée {row.durationMin / 60} h
+                    WhatsApp ·{" "}
+                    <a
+                      className="underline underline-offset-2"
+                      href={`tel:+${row.phone}`}
+                    >
+                      +{row.phone}
+                    </a>
                   </p>
+                  <p>Durée souhaitée · {row.durationMin / 60} h</p>
                   <p>Accord WhatsApp · {timestamp.format(row.consentAt)}</p>
                   {row.warningFailedAt && (
                     <p>
@@ -158,7 +177,7 @@ export async function Waitlist({ filter }: { filter: string }) {
                     {row.conversation && (
                       <Link
                         prefetch={false}
-                        href={`/dashboard/messages?client=${client}`}
+                        href={`/dashboard/messages?request=${encodeURIComponent(row.id)}`}
                       >
                         Conversation
                       </Link>
@@ -181,7 +200,9 @@ export async function Waitlist({ filter }: { filter: string }) {
                     id={row.id}
                     version={row.updatedAt.toISOString()}
                     send={
-                      enabled && ["waiting", "warned", "failed"].includes(state)
+                      enabled &&
+                      !paused &&
+                      ["waiting", "warned", "failed"].includes(state)
                     }
                     retry={state === "failed"}
                   />

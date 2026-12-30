@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Images, User, MapPin } from "lucide-react";
+import { Calendar, CalendarClock, Images, User, MapPin } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +22,7 @@ export function AppSidebar() {
   const { data: session } = authClient.useSession();
   const user = session?.user.name;
   const t = useTranslations("sidebar");
+  const waitlist = useTranslations("waitlist");
 
   return (
     <Sidebar>
@@ -49,6 +50,9 @@ export function AppSidebar() {
                 <NavLink href="/appointments" icon={Calendar}>
                   {t("rdv")}
                 </NavLink>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <NavLink href="/waitlist" icon={CalendarClock}>{waitlist("title")}</NavLink>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <NavLink href="/galerie" icon={Images}>

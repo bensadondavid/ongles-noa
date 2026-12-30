@@ -1,0 +1,1 @@
+ALTER TABLE "WaitlistSettings" ADD COLUMN "pausedDates" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

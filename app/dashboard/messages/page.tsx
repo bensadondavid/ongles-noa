@@ -1,4 +1,4 @@
-import { Waitlist } from "./waitlist";
+import { redirect } from "next/navigation";
 import { whatsappStoreId } from "@/lib/whatsapp/private-blob";
 import { verifAdmin } from "@/lib/auth/verif-admin";
 import { prisma } from "@/lib/data/prisma";
@@ -10,12 +10,22 @@ export default async function MessagesPage({
   searchParams: Promise<{
     client?: string | string[];
     waitlist?: string;
+    request?: string;
     unread?: string;
   }>;
 }) {
   await verifAdmin();
-  const { client, waitlist, unread } = await searchParams;
-  if (typeof waitlist === "string") return <Waitlist filter={waitlist} />;
+  const { client, waitlist, unread, request } = await searchParams;
+  if (typeof waitlist === "string")
+    redirect("/dashboard/waitlist?date=" + encodeURIComponent(waitlist));
+  // A waitlist recipient may differ from the profile. Keep numbers out of URLs.
+  const recipient =
+    typeof request === "string" && request.length <= 128
+      ? await prisma.waitlistEntry.findUnique({
+          where: { id: request },
+          select: { phone: true },
+        })
+      : null;
   const clientId =
     typeof client === "string" && client.length <= 128 ? client : "";
   // One preview per number, even for contacts outside the last 100 messages.
@@ -54,7 +64,8 @@ export default async function MessagesPage({
     ORDER BY activity DESC`;
   return (
     <Inbox
-      key={clientId}
+      key={recipient?.phone ?? clientId}
+      initialPhone={recipient?.phone}
       initialUnread={unread === "1"}
       initialClientId={clientId}
       initialTime={new Date()}

@@ -45,6 +45,7 @@ export type WaitlistSettingsMaxAggregateOutputType = {
 }
 
 export type WaitlistSettingsCountAggregateOutputType = {
+  pausedDates: number
   id: number
   enabled: number
   _all: number
@@ -70,6 +71,7 @@ export type WaitlistSettingsMaxAggregateInputType = {
 }
 
 export type WaitlistSettingsCountAggregateInputType = {
+  pausedDates?: true
   id?: true
   enabled?: true
   _all?: true
@@ -162,6 +164,7 @@ export type WaitlistSettingsGroupByArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 export type WaitlistSettingsGroupByOutputType = {
+  pausedDates: string[]
   id: number
   enabled: boolean
   _count: WaitlistSettingsCountAggregateOutputType | null
@@ -190,11 +193,13 @@ export type WaitlistSettingsWhereInput = {
   AND?: Prisma.WaitlistSettingsWhereInput | Prisma.WaitlistSettingsWhereInput[]
   OR?: Prisma.WaitlistSettingsWhereInput[]
   NOT?: Prisma.WaitlistSettingsWhereInput | Prisma.WaitlistSettingsWhereInput[]
+  pausedDates?: Prisma.StringNullableListFilter<"WaitlistSettings">
   id?: Prisma.IntFilter<"WaitlistSettings"> | number
   enabled?: Prisma.BoolFilter<"WaitlistSettings"> | boolean
 }
 
 export type WaitlistSettingsOrderByWithRelationInput = {
+  pausedDates?: Prisma.SortOrder
   id?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
 }
@@ -204,10 +209,12 @@ export type WaitlistSettingsWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.WaitlistSettingsWhereInput | Prisma.WaitlistSettingsWhereInput[]
   OR?: Prisma.WaitlistSettingsWhereInput[]
   NOT?: Prisma.WaitlistSettingsWhereInput | Prisma.WaitlistSettingsWhereInput[]
+  pausedDates?: Prisma.StringNullableListFilter<"WaitlistSettings">
   enabled?: Prisma.BoolFilter<"WaitlistSettings"> | boolean
 }, "id">
 
 export type WaitlistSettingsOrderByWithAggregationInput = {
+  pausedDates?: Prisma.SortOrder
   id?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   _count?: Prisma.WaitlistSettingsCountOrderByAggregateInput
@@ -221,46 +228,55 @@ export type WaitlistSettingsScalarWhereWithAggregatesInput = {
   AND?: Prisma.WaitlistSettingsScalarWhereWithAggregatesInput | Prisma.WaitlistSettingsScalarWhereWithAggregatesInput[]
   OR?: Prisma.WaitlistSettingsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.WaitlistSettingsScalarWhereWithAggregatesInput | Prisma.WaitlistSettingsScalarWhereWithAggregatesInput[]
+  pausedDates?: Prisma.StringNullableListFilter<"WaitlistSettings">
   id?: Prisma.IntWithAggregatesFilter<"WaitlistSettings"> | number
   enabled?: Prisma.BoolWithAggregatesFilter<"WaitlistSettings"> | boolean
 }
 
 export type WaitlistSettingsCreateInput = {
+  pausedDates?: Prisma.WaitlistSettingsCreatepausedDatesInput | string[]
   id?: number
   enabled?: boolean
 }
 
 export type WaitlistSettingsUncheckedCreateInput = {
+  pausedDates?: Prisma.WaitlistSettingsCreatepausedDatesInput | string[]
   id?: number
   enabled?: boolean
 }
 
 export type WaitlistSettingsUpdateInput = {
+  pausedDates?: Prisma.WaitlistSettingsUpdatepausedDatesInput | string[]
   id?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WaitlistSettingsUncheckedUpdateInput = {
+  pausedDates?: Prisma.WaitlistSettingsUpdatepausedDatesInput | string[]
   id?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WaitlistSettingsCreateManyInput = {
+  pausedDates?: Prisma.WaitlistSettingsCreatepausedDatesInput | string[]
   id?: number
   enabled?: boolean
 }
 
 export type WaitlistSettingsUpdateManyMutationInput = {
+  pausedDates?: Prisma.WaitlistSettingsUpdatepausedDatesInput | string[]
   id?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WaitlistSettingsUncheckedUpdateManyInput = {
+  pausedDates?: Prisma.WaitlistSettingsUpdatepausedDatesInput | string[]
   id?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WaitlistSettingsCountOrderByAggregateInput = {
+  pausedDates?: Prisma.SortOrder
   id?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
 }
@@ -283,34 +299,51 @@ export type WaitlistSettingsSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
 }
 
+export type WaitlistSettingsCreatepausedDatesInput = {
+  set: string[]
+}
+
+export type WaitlistSettingsUpdatepausedDatesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 
 
 export type WaitlistSettingsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pausedDates?: boolean
   id?: boolean
   enabled?: boolean
 }, ExtArgs["result"]["waitlistSettings"]>
 
 export type WaitlistSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pausedDates?: boolean
   id?: boolean
   enabled?: boolean
 }, ExtArgs["result"]["waitlistSettings"]>
 
 export type WaitlistSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pausedDates?: boolean
   id?: boolean
   enabled?: boolean
 }, ExtArgs["result"]["waitlistSettings"]>
 
 export type WaitlistSettingsSelectScalar = {
+  pausedDates?: boolean
   id?: boolean
   enabled?: boolean
 }
 
-export type WaitlistSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enabled", ExtArgs["result"]["waitlistSettings"]>
+export type WaitlistSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"pausedDates" | "id" | "enabled", ExtArgs["result"]["waitlistSettings"]>
 
 export type $WaitlistSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WaitlistSettings"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Local Jerusalem dates (YYYY-MM-DD) suspended independently of the global switch.
+     */
+    pausedDates: string[]
     id: number
     enabled: boolean
   }, ExtArgs["result"]["waitlistSettings"]>
@@ -396,8 +429,8 @@ export interface WaitlistSettingsDelegate<ExtArgs extends runtime.Types.Extensio
    * // Get first 10 WaitlistSettings
    * const waitlistSettings = await prisma.waitlistSettings.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const waitlistSettingsWithIdOnly = await prisma.waitlistSettings.findMany({ select: { id: true } })
+   * // Only select the `pausedDates`
+   * const waitlistSettingsWithPausedDatesOnly = await prisma.waitlistSettings.findMany({ select: { pausedDates: true } })
    * 
    */
   findMany<T extends WaitlistSettingsFindManyArgs>(args?: Prisma.SelectSubset<T, WaitlistSettingsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -441,9 +474,9 @@ export interface WaitlistSettingsDelegate<ExtArgs extends runtime.Types.Extensio
    *   ]
    * })
    * 
-   * // Create many WaitlistSettings and only return the `id`
-   * const waitlistSettingsWithIdOnly = await prisma.waitlistSettings.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many WaitlistSettings and only return the `pausedDates`
+   * const waitlistSettingsWithPausedDatesOnly = await prisma.waitlistSettings.createManyAndReturn({
+   *   select: { pausedDates: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -532,9 +565,9 @@ export interface WaitlistSettingsDelegate<ExtArgs extends runtime.Types.Extensio
    *   ]
    * })
    * 
-   * // Update zero or more WaitlistSettings and only return the `id`
-   * const waitlistSettingsWithIdOnly = await prisma.waitlistSettings.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more WaitlistSettings and only return the `pausedDates`
+   * const waitlistSettingsWithPausedDatesOnly = await prisma.waitlistSettings.updateManyAndReturn({
+   *   select: { pausedDates: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -736,6 +769,7 @@ export interface Prisma__WaitlistSettingsClient<T, Null = never, ExtArgs extends
  * Fields of the WaitlistSettings model
  */
 export interface WaitlistSettingsFieldRefs {
+  readonly pausedDates: Prisma.FieldRef<"WaitlistSettings", 'String[]'>
   readonly id: Prisma.FieldRef<"WaitlistSettings", 'Int'>
   readonly enabled: Prisma.FieldRef<"WaitlistSettings", 'Boolean'>
 }

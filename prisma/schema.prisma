@@ -313,6 +313,8 @@ model WaitlistEntry {
 
 // The migration seeds and constrains a single global switch.
 model WaitlistSettings {
+  /// Local Jerusalem dates (YYYY-MM-DD) suspended independently of the global switch.
+  pausedDates String[] @default([])
   id      Int     @id @default(1)
   enabled Boolean @default(true)
 }

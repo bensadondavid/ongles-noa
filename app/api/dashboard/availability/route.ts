@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
   const monthStart = fromZonedTime(startOfMonth(monthDate), TIME_ZONE);
   const monthEnd = fromZonedTime(endOfMonth(monthDate), TIME_ZONE);
 
-  const [rules, waiting] = await Promise.all([prisma.availabilityRule.findMany({
+  const [settings,rules, waiting] = await Promise.all([prisma.waitlistSettings.findUniqueOrThrow({where:{id:1}}),prisma.availabilityRule.findMany({
     where: { date: { gte: monthStart, lte: monthEnd } },
     orderBy: [{ date: "asc" }, { startMin: "asc" }],
   }), waitingCounts(new Date(Date.UTC(year, monthNum - 1, 1)), new Date(Date.UTC(year, monthNum, 1)))]);
@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
     endMin: rule.endMin,
   }));
 
-  return NextResponse.json({ rules: result, waiting });
+  return NextResponse.json({ rules: result, waiting, settings });
 }
 
 export async function POST(req: NextRequest) {

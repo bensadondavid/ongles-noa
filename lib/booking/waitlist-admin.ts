@@ -6,9 +6,14 @@ import { CANCELLATION_DEADLINE_MS } from "./notice";
 // Correlate booking creation with each consent, not the account's entire history.
 export async function listRequests(from: Date, until: Date) {
   return prisma.$queryRaw<
-    (WaitlistEntry & { name: string; booked: boolean; conversation: boolean })[]
+    (WaitlistEntry & {
+      name: string;
+      email: string;
+      booked: boolean;
+      conversation: boolean;
+    })[]
   >`
-    SELECT w.*, u.name, EXISTS (
+    SELECT w.*, u.name, u.email, EXISTS (
       SELECT 1 FROM "Appointment" a WHERE a."userId"=w."userId"
       AND a.status IN ('PENDING','CONFIRMED') AND a."startsAt" > (now() AT TIME ZONE 'UTC')
       AND a."createdAt" >= w."consentAt"

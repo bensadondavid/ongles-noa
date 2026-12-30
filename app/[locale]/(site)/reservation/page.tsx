@@ -5,8 +5,14 @@ import { verifSession } from "@/lib/auth/verif-session";
 export default async function Reservation() {
   const { user } = await verifSession();
 
-  const enabled =
-    (await prisma.waitlistSettings.findUnique({ where: { id: 1 } }))?.enabled ??
-    false;
-  return <Reservations enabled={enabled} phone={user.phone ?? ""} />;
+  const settings = await prisma.waitlistSettings.findUniqueOrThrow({
+    where: { id: 1 },
+  });
+  return (
+    <Reservations
+      enabled={settings.enabled}
+      pausedDates={settings.pausedDates}
+      contact={{ name: user.name, email: user.email, phone: user.phone ?? "" }}
+    />
+  );
 }

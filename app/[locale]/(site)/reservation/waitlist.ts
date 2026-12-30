@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getLocale } from "next-intl/server";
 import { verifSession } from "@/lib/auth/verif-session";
 import { prisma } from "@/lib/data/prisma";
-import { normalizeWhatsAppPhoneNumber } from "@/lib/whatsapp/cloud-api";
+import { normalizeWaitlistPhone } from "@/lib/phone";
 import { TIME_ZONE, SLOT_MIN } from "@/lib/booking/admin-schedule";
 import { waitlistDay } from "@/lib/booking/waitlist-day";
 import { warningDueAt } from "@/lib/booking/waitlist";
@@ -22,11 +22,12 @@ export async function myRequests() {
       revokedAt: null,
       requestedDate: { gte: new Date(now.toISODate()!) },
     },
-    select: { id: true, requestedDate: true },
+    select: { id: true, requestedDate: true, phone: true },
     orderBy: { requestedDate: "asc" },
   });
   return records.map((row) => ({
     id: row.id,
+    phone: row.phone,
     date: row.requestedDate.toISOString().slice(0, 10),
   }));
 }
@@ -65,12 +66,14 @@ export async function joinWaitlist(
     return "invalid";
   const account = await prisma.user.findFirst({
     where: { id: user.id, role: "CLIENT" },
-    select: { phone: true },
+    select: { id: true },
   });
-  if (!account?.phone || account.phone !== displayedPhone) return "phone";
+  if (!account) return "invalid";
+  if (typeof displayedPhone !== "string" || displayedPhone.length > 40)
+    return "phone";
   let phone: string;
   try {
-    phone = normalizeWhatsAppPhoneNumber(account.phone);
+    phone = normalizeWaitlistPhone(displayedPhone);
   } catch {
     return "phone";
   }
@@ -91,19 +94,18 @@ export async function joinWaitlist(
     phone,
     locale,
     consentAt: new Date(),
-    consentVersion: "wa-waitlist-v1",
+    consentVersion: "wa-waitlist-v2",
     warningDueAt: warningDueAt(date, earliestMin),
   };
   try {
     const accepted = await prisma.$transaction((tx) =>
-      whileWaitlistOpen(tx, async () => {
+      whileWaitlistOpen(tx, date, async () => {
         // Withdrawal must not reset an in-flight or already sent notification.
         const restored = await tx.waitlistEntry.updateManyAndReturn({
           select: { id: true },
           where: {
             userId: user.id,
             requestedDate: data.requestedDate,
-            phone,
             revokedAt: { not: null },
             slotClaimedAt: null,
             warningClaimedAt: null,

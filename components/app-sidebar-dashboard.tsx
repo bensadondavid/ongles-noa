@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Calendar,
+  Calendar, CalendarClock,
   User,
   Image,
   Calculator,
@@ -48,6 +48,9 @@ export function AppSidebarDashboard({unread}:{unread:number}) {
                 </NavLinkDashboard>
               </SidebarMenuItem>
                <SidebarMenuItem>
+                <NavLinkDashboard href="/dashboard/waitlist" icon={CalendarClock}>Liste d’attente</NavLinkDashboard>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <NavLinkDashboard href="/dashboard/revenue" icon={TrendingUp}>
                   Compta
                 </NavLinkDashboard>

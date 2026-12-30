@@ -15,13 +15,45 @@ import {
 } from "@/lib/whatsapp/cloud-api";
 import { isWhatsAppReplyWindowOpen } from "@/lib/whatsapp/reply-window";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
+import { DateTime } from "luxon";
+import { TIME_ZONE } from "@/lib/booking/admin-schedule";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
+
+export async function toggleWaitlistDate(date: string, enabled: boolean) {
+  await verifAdmin();
+  const today = DateTime.now().setZone(TIME_ZONE).toISODate()!;
+  if (
+    !z.iso.date().safeParse(date).success ||
+    date < today ||
+    typeof enabled !== "boolean"
+  )
+    throw new Error("Invalid date setting");
+  // Serialize edits on the same row that protects signup and notification claims.
+  const settings = await prisma.$transaction(async (tx) => {
+    const [current] = await tx.$queryRaw<
+      { pausedDates: string[] }[]
+    >`SELECT "pausedDates" FROM "WaitlistSettings" WHERE id = 1 FOR UPDATE`;
+    const pausedDates = current.pausedDates.filter(
+      (day) => day >= today && day !== date,
+    );
+    if (!enabled) pausedDates.push(date);
+    return tx.waitlistSettings.update({
+      where: { id: 1 },
+      data: { pausedDates },
+    });
+  });
+  revalidatePath("/dashboard/waitlist");
+  revalidatePath("/[locale]/reservation", "page");
+  return settings;
+}
 
 export async function toggleWaitlist(enabled: boolean) {
   await verifAdmin();
   if (typeof enabled !== "boolean") throw new Error("Invalid switch value");
   await prisma.waitlistSettings.update({ where: { id: 1 }, data: { enabled } });
   revalidatePath("/dashboard/messages");
+  revalidatePath("/dashboard/waitlist");
   revalidatePath("/[locale]/reservation", "page");
 }
 
@@ -38,6 +70,7 @@ export async function removeRequest(id: string, version: string) {
     data: { revokedAt: new Date() },
   });
   revalidatePath("/dashboard/messages");
+  revalidatePath("/dashboard/waitlist");
   return result.count
     ? "Demande retirée."
     : "La demande a changé. Actualise la liste.";
@@ -62,8 +95,9 @@ export async function prepareNotice(
     return conflict;
   try {
     if (
-      !row.user.phone ||
-      normalizeWhatsAppPhoneNumber(row.user.phone) !== row.phone
+      row.consentVersion !== "wa-waitlist-v2" &&
+      (!row.user.phone ||
+        normalizeWhatsAppPhoneNumber(row.user.phone) !== row.phone)
     )
       return { message: "Numéro modifié. Un nouvel accord est nécessaire." };
     getWhatsAppConfig();
@@ -127,7 +161,7 @@ export async function prepareNotice(
     return { message: "Vérifie le message avant l’envoi.", preview };
   if (
     !(await prisma.$transaction((tx) =>
-      whileWaitlistOpen(tx, () =>
+      whileWaitlistOpen(tx, date, () =>
         claimWaitlistNotice(tx.waitlistEntry, row, now, opening),
       ),
     ))
@@ -174,5 +208,6 @@ export async function prepareNotice(
     };
   } finally {
     revalidatePath("/dashboard/messages");
+    revalidatePath("/dashboard/waitlist");
   }
 }

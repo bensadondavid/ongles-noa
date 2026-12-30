@@ -10,7 +10,12 @@
     "joined": "Demande enregistrée, sans réservation.",
     "duplicate": "Une demande existe déjà pour cette date.",
     "invalid": "Vérifie les disponibilités, cette journée ne convient plus.",
-    "phone": "Vérifie le numéro dans ton profil.",
+    "number": "Numéro WhatsApp",
+    "phone": "Indique un numéro israélien ou un numéro avec indicatif international.",
+    "hint": "Une place se libère ? Reçois une alerte WhatsApp.",
+    "none": "Aucune demande en cours.",
+    "services": "Choisir mes prestations",
+    "instructions": "Pour rejoindre la liste, sélectionne tes prestations puis une journée complète sur le calendrier.",
     "empty": "Aucune autre journée complète ce mois-ci.",
     "error": "Impossible de vérifier la liste. Réessaie."
   },

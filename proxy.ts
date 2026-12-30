@@ -11,6 +11,7 @@ const intlMiddleware = createMiddleware(routing);
 
 const protectedPathnames = [
   "/appointments",
+  "/waitlist",
   "/confirmation",
   "/confirmed",
   "/options",

@@ -1,12 +1,10 @@
-# Waitlist templates · pending edits
+# Waitlist templates
 
-These are replacement bodies for the six existing utility templates. Meta
-still showed them under review with the body disabled during inspection.
-Keep the template names, languages, examples and static buttons unchanged.
-Only the name in the body changes. The example values are 15/01/2027 and
-14:00. The warning takes the date only.
+Submitted for Meta utility review in French, Hebrew and English on 2026-12-31.
+The previous names were deleted. Check approval before configuring the new names.
+Examples use 15/01/2027 and 14:00. The warning uses only the date.
 
-## waitlist_slot_available
+## waitlist_slot_available_v2
 
 ### French
 
@@ -56,7 +54,7 @@ See you soon,
 Noa 🤍
 ```
 
-## waitlist_48h_notice
+## waitlist_48h_notice_v2
 
 ### French
 

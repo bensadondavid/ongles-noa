@@ -342,6 +342,7 @@ export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)
 
 
 export const WaitlistSettingsScalarFieldEnum = {
+  pausedDates: 'pausedDates',
   id: 'id',
   enabled: 'enabled'
 } as const

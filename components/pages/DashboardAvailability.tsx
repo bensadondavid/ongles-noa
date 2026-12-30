@@ -21,6 +21,8 @@ import { priceAppointment, itemNames } from "@/lib/booking/appointment-pricing";
 import { AppointmentChange, type BookingSource } from "@/components/pages/AppointmentChange";
 import { AdminAppointmentForm } from "@/components/pages/AdminAppointmentForm";
 
+import { WaitlistToggle } from "@/app/dashboard/messages/waitlist-toggle";
+
 type AdminUser = { id: string; name: string; email: string; phone: string | null };
 type CatalogItem = { id: string; name: string; isActive: boolean; price: number };
 
@@ -154,6 +156,7 @@ export default function DashboardAvailability({
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [settings,setSettings]=useState<{enabled:boolean;pausedDates:string[]}>();
   const [waiting, setWaiting] = useState<Record<string,number>>({});
   const [schedule, setSchedule] = useState<Schedule>({});
   const [change, setChange] = useState<{source:Appointment; moving:boolean} | null>(null);
@@ -199,6 +202,7 @@ export default function DashboardAvailability({
           scheduleRes.json(),
         ]);
         if (signal.aborted) return;
+        setSettings(availabilityData.settings);
         setWaiting(availabilityData.waiting ?? {});
         setSchedule(days);
         setRules(availabilityData.rules);
@@ -396,7 +400,7 @@ export default function DashboardAvailability({
             <span className="rounded-md bg-[#dee6f3] px-2 py-1 text-[#34547f]">Effectué</span>
             <span className="rounded-md bg-[#f4d8d4] px-2 py-1 text-[#873e49]">Complet</span>
             <span>Fermé</span>
-            <Link prefetch={false} href="/dashboard/messages?waitlist=all" className="underline underline-offset-2">● Liste d’attente</Link>
+            <Link prefetch={false} href="/dashboard/waitlist" className="underline underline-offset-2">● Liste d’attente</Link>
           </div>
           {client && <p className="mx-3 rounded-2xl bg-white/90 px-3 py-2 text-center text-sm text-[#4f3b34] wrap-anywhere">Réservation pour {client.name}</p>}
           {change && <AppointmentChange
@@ -438,7 +442,10 @@ export default function DashboardAvailability({
             )}
           </div>
 
-          {!loading && !failed && !!waiting[selectedKey] && <Link prefetch={false} className="mb-3 inline-block rounded-full bg-[#f1e7e2] px-4 py-2 text-sm text-[#6f574e]" href={`/dashboard/messages?waitlist=${selectedKey}`}>{waiting[selectedKey]} en attente →</Link>}
+          {!loading && !failed && settings && selectedKey >= today && (
+            <WaitlistToggle key={selectedKey} date={selectedKey} enabled={!settings.pausedDates.includes(selectedKey)} globalEnabled={settings.enabled} onChange={setSettings} />
+          )}
+          {!loading && !failed && !!waiting[selectedKey] && <Link prefetch={false} className="mb-3 inline-block rounded-full bg-[#f1e7e2] px-4 py-2 text-sm text-[#6f574e]" href={`/dashboard/waitlist?date=${selectedKey}`}>{waiting[selectedKey]} en attente →</Link>}
           {loading ? <p>Chargement…</p> : failed ? (
             <button type="button" className="underline" onClick={() => setReloadIndex(i => i + 1)}>Recharger le planning</button>
           ) : (
