@@ -1,3 +1,7 @@
+import {
+  downloadWhatsAppMedia,
+  recoverWhatsAppMedia,
+} from "@/lib/inngest/functions/whatsapp-media";
 import { serve } from "inngest/next";
 import { inngest } from "@/lib/inngest/client";
 import {
@@ -11,6 +15,8 @@ export const maxDuration = 300;
 export const { GET, POST, PUT } = serve({
   client: inngest,
   functions: [
+    downloadWhatsAppMedia,
+    recoverWhatsAppMedia,
     dailyAppointmentReminderScheduler,
     lateAppointmentReminderScheduler,
     appointmentReminderSender,

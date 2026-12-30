@@ -108,11 +108,11 @@ export type Prestations = Prisma.PrestationsModel
 export type Options = Prisma.OptionsModel
 /**
  * Model AppointmentAccounting
- *
+ * 
  */
 export type AppointmentAccounting = Prisma.AppointmentAccountingModel
 /**
  * Model Expense
- *
+ * 
  */
 export type Expense = Prisma.ExpenseModel

@@ -15,3 +15,7 @@ export const appointmentReminderRequestedEvent = eventType(
     schema: appointmentEventSchema,
   },
 );
+
+export const mediaRequested = eventType("whatsapp/media.requested", {
+  schema: z.object({ id: z.string().min(1) }),
+});

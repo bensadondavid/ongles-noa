@@ -202,6 +202,14 @@ export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[key
 
 
 export const WhatsAppInboundMessageScalarFieldEnum = {
+  mediaId: 'mediaId',
+  mediaMimeType: 'mediaMimeType',
+  mediaFilename: 'mediaFilename',
+  mediaSize: 'mediaSize',
+  mediaPath: 'mediaPath',
+  mediaStatus: 'mediaStatus',
+  isVoice: 'isVoice',
+  readAt: 'readAt',
   id: 'id',
   messageId: 'messageId',
   fromPhone: 'fromPhone',

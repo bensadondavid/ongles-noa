@@ -170,15 +170,25 @@ model Appointment {
 }
 
 model WhatsAppInboundMessage {
-  id          String   @id @default(cuid())
-  messageId   String   @unique
-  fromPhone   String
-  profileName String?
-  type        String
-  text        String?
-  receivedAt  DateTime
-  createdAt   DateTime @default(now())
+  // Private Blob pathname only. Meta download URLs are temporary.
+  mediaId       String?
+  mediaMimeType String?
+  mediaFilename String?
+  mediaSize     Int?
+  mediaPath     String?
+  mediaStatus   String?
+  isVoice       Boolean   @default(false)
+  readAt        DateTime?
+  id            String    @id @default(cuid())
+  messageId     String    @unique
+  fromPhone     String
+  profileName   String?
+  type          String
+  text          String?
+  receivedAt    DateTime
+  createdAt     DateTime  @default(now())
 
+  @@index([mediaStatus, createdAt])
   @@index([receivedAt])
   @@index([fromPhone, receivedAt])
 }

@@ -1,3 +1,4 @@
+import { mediaType } from "./media-policy.ts";
 const WHATSAPP_MESSAGE_ID_PATTERN = /^wamid\.[A-Za-z0-9+/=_-]{1,512}$/;
 const WHATSAPP_PHONE_PATTERN = /^[1-9]\d{6,14}$/;
 
@@ -22,6 +23,11 @@ export type InboundMessage = {
   type: string;
   text?: string;
   receivedAt: Date;
+  mediaId?: string;
+  mediaMimeType?: string;
+  mediaFilename?: string;
+  mediaStatus?: string;
+  isVoice?: boolean;
 };
 
 function getInboundMessageText(message: Record<string, unknown>) {
@@ -90,7 +96,30 @@ export function extractInboundMessages(event: unknown): InboundMessage[] {
             : "unknown";
         const text = getInboundMessageText(message);
 
+        const media = asRecord(message[type]);
+        const isMedia = ["audio", "image", "video", "document"].includes(type);
+        const mime = mediaType(type, media.mime_type);
+        const mediaId =
+          typeof media.id === "string" && /^\d{1,64}$/.test(media.id)
+            ? media.id
+            : undefined;
         messages.push({
+          ...(isMedia
+            ? {
+                mediaId,
+                mediaMimeType: mime ?? undefined,
+                mediaFilename:
+                  typeof media.filename === "string"
+                    ? media.filename.slice(0, 200)
+                    : undefined,
+                isVoice: type === "audio" && media.voice === true,
+                mediaStatus: !mediaId
+                  ? "missing"
+                  : media.mime_type && !mime
+                    ? "unsupported"
+                    : "pending",
+              }
+            : {}),
           messageId: message.id,
           fromPhone: message.from,
           profileName: contactNames.get(message.from),
@@ -126,8 +155,11 @@ export function logMessageStatuses(event: unknown) {
             : undefined;
         const errorCodes = asArray(status.errors)
           .map((error) => asRecord(error).code)
-          .filter((code): code is number =>
-            typeof code === "number" && Number.isSafeInteger(code) && code >= 0,
+          .filter(
+            (code): code is number =>
+              typeof code === "number" &&
+              Number.isSafeInteger(code) &&
+              code >= 0,
           );
         const log = JSON.stringify({
           event: "whatsapp.message_status",

@@ -53,12 +53,30 @@ jeton. Après toute modification sur Vercel, redéployer l'application.
 Le webhook accepte le challenge `GET` de Meta et refuse tout événement `POST`
 dont la signature ne correspond pas au secret de l'application.
 
-Les réponses entrantes sont enregistrées de façon idempotente dans
-`WhatsAppInboundMessage`, puis affichées aux administrateurs dans
-`/dashboard/messages`. Seuls l'identifiant Meta, le numéro expéditeur, le nom
-de profil éventuel, le type, le texte et la date sont conservés ; le payload
-Meta complet n'est pas stocké. La migration Prisma doit être appliquée avant de
-déployer le code qui active cette boîte de réception.
+## Incoming media and admin inbox
+
+Apply `20261230140000_whatsapp_media` before deploying the new webhook and
+dashboard. Legacy messages start as read. Media cannot be downloaded from
+a message ID alone. The first signed delivery stores the separate media ID,
+caption and available metadata without retaining the raw payload.
+
+Connect the private Vercel Blob store to the project with the
+`WHATSAPPBLOB_STORE_ID` variable and Vercel OIDC. Keep the public gallery
+on its existing `BLOB_STORE_ID`. A local store ID alone does not authenticate
+the SDK. Use an authorized Vercel development identity for integration tests.
+
+Sync Inngest after deployment. `download-whatsapp-media` receives only a local
+row ID. It requests a fresh Meta URL on each attempt. Pending imports older
+than five minutes are checked every ten minutes. Failed downloads can be
+retried from the conversation while Meta still has the file. Images are
+limited to 5 MiB and audio, video and PDF files to 16 MiB each. The dashboard
+uses native browser playback with a download fallback. There is no automatic
+expiration. Deleting a conversation removes its private files.
+
+Verify with a test contact, a captioned photo and a voice note. Confirm that
+the files open only for administrators, that duplicates do not create extra
+messages and that mobile playback works on the target device. Read badges
+are shared across administrators and do not send Meta read receipts.
 
 Depuis `/dashboard/messages`, un administrateur peut répondre en texte pendant
 les 24 heures qui suivent le dernier message du contact. Les réponses envoyées

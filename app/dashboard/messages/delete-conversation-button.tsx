@@ -44,6 +44,7 @@ export function DeleteConversationButton({
       <AlertDialogTrigger asChild>
         <Button
           type="button"
+          aria-label="Supprimer la conversation"
           variant="ghost"
           size="sm"
           disabled={pending}
@@ -58,16 +59,13 @@ export function DeleteConversationButton({
           <AlertDialogTitle>Supprimer cette conversation ?</AlertDialogTitle>
           <AlertDialogDescription>
             Tous les messages échangés avec {contactName} seront définitivement
-            supprimés du dashboard. Une nouvelle conversation apparaîtra si ce
-            contact écrit à nouveau.
+            supprimés du dashboard, y compris les fichiers privés. Une nouvelle
+            conversation apparaîtra si ce contact écrit à nouveau.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Annuler</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={deleteConversation}
-          >
+          <AlertDialogAction variant="destructive" onClick={deleteConversation}>
             Supprimer définitivement
           </AlertDialogAction>
         </AlertDialogFooter>
