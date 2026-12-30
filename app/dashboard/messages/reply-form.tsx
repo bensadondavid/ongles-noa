@@ -103,7 +103,7 @@ function Composer({ inboundMessageId, quote, clearQuote }: ReplyFormProps) {
               setState(initial);
             }}
             placeholder="Écrire un message…"
-            className="min-w-0 max-h-28 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-[#49352d] outline-none placeholder:text-[#6f574e] [field-sizing:content] disabled:opacity-60"
+            className="min-h-11 min-w-0 max-h-28 flex-1 resize-none bg-transparent px-3 pt-2 pb-3 text-base leading-6 text-[#49352d] outline-none placeholder:text-[#6f574e] [field-sizing:content] disabled:opacity-60"
             hidden={recording}
           />
         )}

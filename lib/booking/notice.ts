@@ -1,0 +1,1 @@
+export const CANCELLATION_DEADLINE_MS = 48 * 60 * 60 * 1000;

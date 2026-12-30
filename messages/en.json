@@ -1,4 +1,19 @@
 {
+  "waitlist": {
+    "paused": "The waiting list is paused. You can still withdraw existing requests.",
+    "title": "Waiting list",
+    "confirm": "Withdraw this request and stop alerts?",
+    "leave": "Withdraw",
+    "choose": "Choose a fully booked day",
+    "agree": "I agree to receive a WhatsApp opening alert and a 48-hour notice at {phone} for this date. I can withdraw here at any time.",
+    "join": "Join waiting list",
+    "joined": "Request saved. No booking was made.",
+    "duplicate": "A request already exists for this date.",
+    "invalid": "Check availability again. This day is no longer eligible.",
+    "phone": "Check your phone number in your profile.",
+    "empty": "No other fully booked days this month.",
+    "error": "Unable to check the list. Try again."
+  },
   "booking": {
     "step": "Step {step} of 4",
     "back": "Back",

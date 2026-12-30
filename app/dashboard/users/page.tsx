@@ -1,3 +1,4 @@
+import { ClientHistory } from "./client-history";
 import { verifAdmin } from "@/lib/auth/verif-admin";
 import { prisma } from "@/lib/data/prisma";
 import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
@@ -51,7 +52,7 @@ export default async function Users({
       createdAt: true,
       appointments: {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: 2,
+        take: clientId ? 0 : 2,
         select: { id: true, startsAt: true, endsAt: true, status: true },
       },
     },
@@ -130,49 +131,73 @@ export default async function Users({
                     Inscrit le{" "}
                     {registrationDateFormatter.format(user.createdAt)}
                   </p>
-                  <Link
-                    href={`/dashboard?clientId=${encodeURIComponent(user.id)}`}
-                    className="mt-3 inline-flex max-w-full rounded-lg text-center bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-white/85"
-                  >
-                    Prendre un RDV pour cette cliente
-                  </Link>
-
-                  <div className="mt-3 border-t border-white/20 pt-3">
-                    <p className="font-semibold">2 derniers rendez-vous</p>
-                    {user.appointments.length === 0 ? (
-                      <p className="text-sm text-white/70">
-                        Aucun rendez-vous.
-                      </p>
-                    ) : (
-                      <ul className="mt-1 space-y-1 text-sm">
-                        {user.appointments.map((appointment) => {
-                          const displayStatus = getAppointmentDisplayStatus(
-                            appointment.status,
-                            appointment.endsAt,
-                            now,
-                          );
-
-                          return (
-                            <li
-                              key={appointment.id}
-                              className="flex flex-wrap items-center gap-2"
-                            >
-                              <span>
-                                {appointmentDateFormatter.format(
-                                  appointment.startsAt,
-                                )}
-                              </span>
-                              <span
-                                className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${displayStatus.color}`}
-                              >
-                                {displayStatus.label}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {!clientId && (
+                      <Link
+                        prefetch={false}
+                        className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-stone-700"
+                        href={`/dashboard/users?client=${encodeURIComponent(user.id)}`}
+                      >
+                        Fiche complète
+                      </Link>
                     )}
+                    {user.phone && (
+                      <Link
+                        prefetch={false}
+                        className="rounded-lg border border-white/50 px-3 py-2 text-sm font-semibold"
+                        href={`/dashboard/messages?client=${encodeURIComponent(user.id)}`}
+                      >
+                        WhatsApp
+                      </Link>
+                    )}
+                    <Link
+                      prefetch={false}
+                      href={`/dashboard?clientId=${encodeURIComponent(user.id)}`}
+                      className="inline-flex max-w-full rounded-lg text-center bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-white/85"
+                    >
+                      Prendre un RDV pour cette cliente
+                    </Link>
                   </div>
+                  {clientId ? (
+                    <ClientHistory userId={user.id} now={now} />
+                  ) : (
+                    <div className="mt-3 border-t border-white/20 pt-3">
+                      <p className="font-semibold">2 derniers rendez-vous</p>
+                      {user.appointments.length === 0 ? (
+                        <p className="text-sm text-white/70">
+                          Aucun rendez-vous.
+                        </p>
+                      ) : (
+                        <ul className="mt-1 space-y-1 text-sm">
+                          {user.appointments.map((appointment) => {
+                            const displayStatus = getAppointmentDisplayStatus(
+                              appointment.status,
+                              appointment.endsAt,
+                              now,
+                            );
+
+                            return (
+                              <li
+                                key={appointment.id}
+                                className="flex flex-wrap items-center gap-2"
+                              >
+                                <span>
+                                  {appointmentDateFormatter.format(
+                                    appointment.startsAt,
+                                  )}
+                                </span>
+                                <span
+                                  className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${displayStatus.color}`}
+                                >
+                                  {displayStatus.label}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </div>
               </details>
             </li>

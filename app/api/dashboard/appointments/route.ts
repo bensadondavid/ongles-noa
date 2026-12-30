@@ -1,3 +1,4 @@
+import { attendanceUpdate } from "@/lib/booking/appointment-display-status";
 import { NextRequest, NextResponse } from "next/server";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { format } from "date-fns";
@@ -31,11 +32,12 @@ export async function GET(req: NextRequest) {
   const appointments = await prisma.appointment.findMany({
     where: {
       startsAt: { gte: monthStart, lt: nextMonthStart },
-      status: { in: ["CONFIRMED", "CANCELLED"] },
+      status: { in: ["CONFIRMED", "CANCELLED", "NO_SHOW"] },
     },
     orderBy: { startsAt: "asc" },
     select: {
       id: true,
+      userId: true,
       startsAt: true,
       endsAt: true,
       status: true,
@@ -81,7 +83,7 @@ export async function PUT(req: NextRequest){
     }
 
     const [appointment] = await prisma.appointment.updateManyAndReturn({
-      where: { id, status: { not: "CANCELLED" } },
+      where: { id, status: { in: ["CONFIRMED", "PENDING"] } },
       data: {
         status: 'CANCELLED',
         cancelledAt: new Date(),
@@ -105,3 +107,19 @@ export async function PUT(req: NextRequest){
       return NextResponse.json({ error: "Erreur lors de l'annulation du rendez-vous" }, { status: 500 });
     }
   }
+
+export async function PATCH(req: NextRequest) {
+  if (!(await requireAdmin(req)) ||
+      req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
+      (req.headers.has("origin") && req.headers.get("origin") !== req.nextUrl.origin)) {
+    return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+  }
+  const body = await req.json().catch(() => null);
+  if (typeof body?.id !== "string" || !body.id || typeof body.absent !== "boolean") {
+    return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
+  }
+  const { count } = await prisma.appointment.updateMany(
+    attendanceUpdate(body.id, body.absent, new Date()),
+  );
+  return NextResponse.json({ updated: count === 1 }, { status: count === 1 ? 200 : 409 });
+}

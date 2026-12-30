@@ -19,3 +19,13 @@ export function getAppointmentDisplayStatus(
     : status;
   return { key, ...displayStatuses[key] };
 }
+
+// The database must check both the original status and the end time atomically.
+export function attendanceUpdate(id: string, absent: boolean, now: Date) {
+  const before = absent ? "CONFIRMED" : "NO_SHOW";
+  const after = absent ? "NO_SHOW" : "CONFIRMED";
+  return {
+    where: { id, status: before, endsAt: { lte: now } },
+    data: { status: after },
+  } as const;
+}

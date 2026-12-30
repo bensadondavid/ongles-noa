@@ -31,3 +31,11 @@ Le service worker est servi par `/push-sw.js`. L'API `/api/dashboard/push`
 accepte uniquement les abonnements Apple et le compte administrateur indiqué
 ci-dessus. Elle supprime les abonnements expirés lorsque le service push
 renvoie 404 ou 410.
+
+## Waitlist push
+
+A successful signup or restored request schedules one push after commit,
+using the existing dashboard manifest and subscriptions. The notification
+contains the requested date and duration and opens the filtered inbox.
+Duplicate, rejected and paused submissions must not send a notification.
+Test on a subscribed device after the updated service worker takes control.

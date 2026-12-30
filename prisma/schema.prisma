@@ -33,6 +33,7 @@ model User {
   sessions          Session[]
   accounts          Account[]
   appointments      Appointment[]
+  waitlistEntries   WaitlistEntry[]
   pushSubscriptions PushSubscription[]
 
   @@unique([email])
@@ -273,4 +274,45 @@ model Expense {
   updatedAt   DateTime @updatedAt
 
   @@index([spentOn])
+}
+
+// One request per account and local calendar date. Consent is specific to
+// the saved phone number. A changed number requires fresh consent.
+model WaitlistEntry {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requestedDate    DateTime  @db.Date
+  earliestMin      Int
+  latestEndMin     Int
+  durationMin      Int
+  phone            String
+  locale           Locale
+  consentAt        DateTime
+  consentVersion   String
+  revokedAt        DateTime?
+  // Claims are not released on an ambiguous provider timeout.
+  slotMessageId    String?   @unique
+  slotFailedAt     DateTime?
+  offeredMin       Int?
+  warningMessageId String?   @unique
+  warningFailedAt  DateTime?
+  slotClaimedAt    DateTime?
+  notifiedAt       DateTime?
+  warningDueAt     DateTime
+  warningClaimedAt DateTime?
+  warnedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([userId, requestedDate])
+  @@unique([phone, requestedDate])
+  @@index([warningDueAt, warningClaimedAt])
+  @@index([requestedDate, revokedAt, notifiedAt])
+}
+
+// The migration seeds and constrains a single global switch.
+model WaitlistSettings {
+  id      Int     @id @default(1)
+  enabled Boolean @default(true)
 }

@@ -79,7 +79,22 @@ export async function POST(request: Request) {
     await persistInboundMessages(inboundMessages);
   }
 
-  logMessageStatuses(event);
+  const failedIds = logMessageStatuses(event);
+  if (failedIds.length) {
+    const { prisma } = await import("@/lib/data/prisma");
+    const failedAt = new Date();
+    // Only the current provider ID can release a claim for manual retry.
+    await prisma.$transaction([
+      prisma.waitlistEntry.updateMany({
+        where: { slotMessageId: { in: failedIds } },
+        data: { slotFailedAt: failedAt, notifiedAt: null, slotClaimedAt: null, slotMessageId: null },
+      }),
+      prisma.waitlistEntry.updateMany({
+        where: { warningMessageId: { in: failedIds } },
+        data: { warningFailedAt: failedAt, warnedAt: null, warningClaimedAt: null, warningMessageId: null },
+      }),
+    ]);
+  }
   console.info("Webhook WhatsApp reçu et vérifié");
 
   return new Response("EVENT_RECEIVED", { status: 200 });

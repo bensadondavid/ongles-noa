@@ -1,10 +1,23 @@
+import { Waitlist } from "./waitlist";
 import { whatsappStoreId } from "@/lib/whatsapp/private-blob";
 import { verifAdmin } from "@/lib/auth/verif-admin";
 import { prisma } from "@/lib/data/prisma";
 import { Inbox, type Contact } from "./inbox";
 
-export default async function MessagesPage() {
+export default async function MessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    client?: string | string[];
+    waitlist?: string;
+    unread?: string;
+  }>;
+}) {
   await verifAdmin();
+  const { client, waitlist, unread } = await searchParams;
+  if (typeof waitlist === "string") return <Waitlist filter={waitlist} />;
+  const clientId =
+    typeof client === "string" && client.length <= 128 ? client : "";
   // One preview per number, even for contacts outside the last 100 messages.
   const contacts = await prisma.$queryRaw<
     (Contact & { storedBytes: number })[]
@@ -27,6 +40,10 @@ export default async function MessagesPage() {
     )
     SELECT phone, name, id, "clientId", unread, "receivedAt",
       (coalesce(incoming_bytes,0) + coalesce((SELECT sum("voiceSize") FROM "WhatsAppOutboundMessage" WHERE "voicePath" IS NOT NULL),0))::float8 AS "storedBytes",
+      (SELECT a."startsAt" FROM "Appointment" a
+        WHERE a."userId" = clients."clientId" AND a.status = 'CONFIRMED'
+          AND a."startsAt" >= (now() AT TIME ZONE 'UTC')
+        ORDER BY a."startsAt" LIMIT 1) AS "nextVisit",
       greatest("receivedAt", reply."sentAt") AS activity,
       CASE WHEN reply."sentAt" > "receivedAt" THEN CASE WHEN reply."voiceSize" IS NULL THEN 'text' ELSE 'audio' END ELSE latest.type END AS type,
       left(CASE WHEN reply."sentAt" > "receivedAt" THEN 'Vous · ' || reply.text ELSE latest.text END, 110) AS preview
@@ -37,6 +54,9 @@ export default async function MessagesPage() {
     ORDER BY activity DESC`;
   return (
     <Inbox
+      key={clientId}
+      initialUnread={unread === "1"}
+      initialClientId={clientId}
       initialTime={new Date()}
       storedBytes={contacts[0]?.storedBytes ?? 0}
       contacts={contacts}

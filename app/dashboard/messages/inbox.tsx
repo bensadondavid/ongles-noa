@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -39,6 +41,7 @@ import {
 export type Contact = {
   phone: string;
   clientId: string | null;
+  nextVisit: Date | null;
   name: string | null;
   unread: number;
   id: string;
@@ -105,16 +108,23 @@ export function Inbox({
   storageReady,
   storedBytes,
   initialTime,
+  initialClientId,
+  initialUnread,
 }: {
   contacts: Contact[];
   storageReady: boolean;
   storedBytes: number;
   initialTime: Date;
+  initialClientId: string;
+  initialUnread: boolean;
 }) {
   const [now, setNow] = useState(initialTime);
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(initialUnread);
   const unreadCount = contacts.filter((c) => c.unread > 0).length;
-  const [selected, select] = useState("");
+  const linked = initialClientId
+    ? contacts.find((c) => c.clientId === initialClientId)
+    : undefined;
+  const [selected, select] = useState(linked?.phone ?? "");
   const [search, setSearch] = useState("");
   const router = useRouter();
   const current = contacts.find((c) => c.phone === selected);
@@ -155,6 +165,15 @@ export function Inbox({
           <RefreshCw size={17} />
         </button>
       </header>
+      {initialClientId && !linked && !current && (
+        <p
+          role="status"
+          className="mb-2 rounded-lg bg-[#f1e7e2] px-3 py-2 text-sm"
+        >
+          Aucune conversation associée de façon certaine à cette fiche. Vérifie
+          le numéro ou les doublons.
+        </p>
+      )}
       {storedBytes >= WARNING_BYTES && (
         <p
           role="alert"
@@ -185,18 +204,25 @@ export function Inbox({
               className="min-w-0 flex-1 bg-transparent text-base outline-none"
             />
           </label>
-          <div className="flex gap-2 px-3 pb-3 text-xs font-medium">
+          <div className="flex flex-wrap gap-1 px-2 pb-3 text-xs font-medium">
             {[false, true].map((value) => (
               <button
                 key={String(value)}
                 type="button"
                 aria-pressed={unreadOnly === value}
                 onClick={() => setUnreadOnly(value)}
-                className="min-h-9 rounded-full bg-[#f1e7e2] px-4 text-[#6f574e] aria-pressed:bg-[#6f574e] aria-pressed:text-white"
+                className="min-h-10 rounded-full bg-[#f1e7e2] px-2.5 text-[#6f574e] aria-pressed:bg-[#6f574e] aria-pressed:text-white"
               >
                 {value ? `Non lues (${unreadCount})` : "Toutes"}
               </button>
             ))}
+            <Link
+              prefetch={false}
+              className="inline-flex min-h-10 items-center rounded-full bg-[#f1e7e2] px-2.5 text-[#6f574e]"
+              href="/dashboard/messages?waitlist=all"
+            >
+              Liste d’attente
+            </Link>
           </div>
           <div className="flex-1 overflow-y-auto">
             {!filtered.length && (
@@ -429,6 +455,21 @@ function Thread({
           contactName={contact.name || "ce contact"}
         />
       </header>
+      {contact.clientId && (
+        <div className="flex items-center justify-between gap-2 border-b border-[#cdbbb2] bg-[#faf7f5] px-3 py-1 text-xs text-[#6f574e]">
+          <span>
+            {contact.nextVisit
+              ? `Prochain RDV · ${dayLabel(contact.nextVisit, now)} à ${timeLabel(contact.nextVisit)}`
+              : "Aucun RDV confirmé à venir"}
+          </span>
+          <a
+            className="shrink-0 rounded-lg px-2 py-2.5 font-semibold hover:bg-[#f1e7e2]"
+            href={`/dashboard?clientId=${encodeURIComponent(contact.clientId)}`}
+          >
+            + Nouveau RDV
+          </a>
+        </div>
+      )}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           onScroll={(e) => {
@@ -525,7 +566,7 @@ function Thread({
           </button>
         )}
       </div>
-      <footer className="max-h-[45%] overflow-y-auto border-t border-[#cdbbb2] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <footer className="max-h-[45%] shrink-0 overflow-y-auto border-t border-[#cdbbb2] px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
         <ReplyForm
           quote={quote}
           clearQuote={(id) =>

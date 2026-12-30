@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       });
       if (
         !appointment ||
-        !["CONFIRMED", "CANCELLED"].includes(appointment.status)
+        !["CONFIRMED", "CANCELLED", "NO_SHOW"].includes(appointment.status)
       )
         return conflict();
       // Preserve a legacy payment when editing other details, but never assign it anew.

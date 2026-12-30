@@ -92,3 +92,13 @@ export type AppointmentAccounting = Prisma.AppointmentAccountingModel
  * 
  */
 export type Expense = Prisma.ExpenseModel
+/**
+ * Model WaitlistEntry
+ *
+ */
+export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
+ * Model WaitlistSettings
+ *
+ */
+export type WaitlistSettings = Prisma.WaitlistSettingsModel

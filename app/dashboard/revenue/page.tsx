@@ -219,7 +219,7 @@ export default async function RevenuePage({
       options: record
         ? frenchNames(record.options, "options")
         : itemNames(a.appointmentOption, "options"),
-      status: a.status === "CANCELLED" ? "RDV annulé · " + status : status,
+      status: a.status === "NO_SHOW" ? "Absence · " + status : a.status === "CANCELLED" ? "RDV annulé · " + status : status,
       accounting: record
         ? {
             amountMinor,

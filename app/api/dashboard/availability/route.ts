@@ -1,3 +1,4 @@
+import { waitingCounts } from "@/lib/booking/waitlist-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { format, startOfMonth, endOfMonth } from "date-fns";
@@ -50,10 +51,10 @@ export async function GET(req: NextRequest) {
   const monthStart = fromZonedTime(startOfMonth(monthDate), TIME_ZONE);
   const monthEnd = fromZonedTime(endOfMonth(monthDate), TIME_ZONE);
 
-  const rules = await prisma.availabilityRule.findMany({
+  const [rules, waiting] = await Promise.all([prisma.availabilityRule.findMany({
     where: { date: { gte: monthStart, lte: monthEnd } },
     orderBy: [{ date: "asc" }, { startMin: "asc" }],
-  });
+  }), waitingCounts(new Date(Date.UTC(year, monthNum - 1, 1)), new Date(Date.UTC(year, monthNum, 1)))]);
 
   const result = rules.map((rule) => ({
     id: rule.id,
@@ -62,7 +63,7 @@ export async function GET(req: NextRequest) {
     endMin: rule.endMin,
   }));
 
-  return NextResponse.json({ rules: result });
+  return NextResponse.json({ rules: result, waiting });
 }
 
 export async function POST(req: NextRequest) {

@@ -1,3 +1,4 @@
+import { waitlistPush } from "./waitlist";
 import { DateTime } from "luxon";
 import webpush from "web-push";
 import { prisma } from "@/lib/data/prisma";
@@ -17,7 +18,10 @@ type PushPayload = {
   title: string;
   body: string;
   tag: string;
-  url: "/dashboard" | "/dashboard/messages";
+  url:
+    | "/dashboard"
+    | "/dashboard/messages"
+    | `/dashboard/messages?waitlist=${string}`;
 };
 
 async function sendAdminPush(payload: PushPayload) {
@@ -74,7 +78,9 @@ export async function sendNewAppointmentPush(appointment: AppointmentPush) {
   });
 }
 
-export async function sendCancelledAppointmentPush(appointment: AppointmentPush) {
+export async function sendCancelledAppointmentPush(
+  appointment: AppointmentPush,
+) {
   await sendAdminPush({
     title: "Rendez-vous annulé",
     body: `${appointment.customerName} — ${appointmentDate(appointment)}`,
@@ -95,4 +101,12 @@ export async function sendNewWhatsAppMessagePush(message: {
     tag: `whatsapp-${message.messageId}`,
     url: "/dashboard/messages",
   });
+}
+
+export async function sendWaitlistPush(
+  id: string,
+  date: string,
+  minutes: number,
+) {
+  await sendAdminPush(waitlistPush(id, date, minutes));
 }

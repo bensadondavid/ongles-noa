@@ -9,11 +9,18 @@ import {
   calendarStatus,
   type MonthAvailability,
 } from "@/lib/booking/calendar-status";
+import { WaitlistSignup } from "./WaitlistSignup";
 import BookingStep from "./BookingStep";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 
-export default function Reservations() {
+export default function Reservations({
+  phone,
+  enabled,
+}: {
+  phone: string;
+  enabled: boolean;
+}) {
   const locale = useLocale();
   const calendarLocale = locale === "fr" ? fr : locale === "he" ? he : enUS;
   const booking = useTranslations("booking");
@@ -191,6 +198,27 @@ export default function Reservations() {
           </span>
           <span>{booking("closed")}</span>
         </div>
+        <WaitlistSignup
+          enabled={enabled}
+          key={availabilityKey}
+          phone={phone}
+          count={prestaLength}
+          dates={
+            monthData
+              ? [...monthData.open]
+                  .filter(
+                    (day) =>
+                      calendarStatus(
+                        monthData,
+                        day,
+                        today,
+                        new Date(day).getUTCDay() === 6,
+                      ) === "full",
+                  )
+                  .sort()
+              : []
+          }
+        />
       </div>
       <div
         aria-live="polite"

@@ -4,7 +4,10 @@ import { areWhatsAppRemindersEnabled } from "@/lib/whatsapp/config";
 
 export { areWhatsAppRemindersEnabled } from "@/lib/whatsapp/config";
 
-export async function scheduleAppointmentReminder(appointmentId: string) {
+export async function scheduleAppointmentReminder(
+  appointmentId: string,
+  movedTo?: Date,
+) {
   if (!areWhatsAppRemindersEnabled()) {
     return false;
   }
@@ -12,7 +15,9 @@ export async function scheduleAppointmentReminder(appointmentId: string) {
   await inngest.send(
     appointmentCreatedEvent.create(
       { appointmentId },
-      { id: `appointment-created-${appointmentId}` },
+      {
+        id: `appointment-created-${appointmentId}${movedTo ? "-" + movedTo.getTime() : ""}`,
+      },
     ),
   );
 

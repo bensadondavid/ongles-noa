@@ -398,7 +398,9 @@ export const ModelName = {
   Prestations: 'Prestations',
   Options: 'Options',
   AppointmentAccounting: 'AppointmentAccounting',
-  Expense: 'Expense'
+  Expense: 'Expense',
+  WaitlistEntry: 'WaitlistEntry',
+  WaitlistSettings: 'WaitlistSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "pushSubscription" | "account" | "verification" | "availabilityRule" | "timeOff" | "appointment" | "whatsAppInboundMessage" | "whatsAppOutboundMessage" | "image" | "prestations" | "options" | "appointmentAccounting" | "expense"
+    modelProps: "user" | "session" | "pushSubscription" | "account" | "verification" | "availabilityRule" | "timeOff" | "appointment" | "whatsAppInboundMessage" | "whatsAppOutboundMessage" | "image" | "prestations" | "options" | "appointmentAccounting" | "expense" | "waitlistEntry" | "waitlistSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1528,6 +1530,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WaitlistEntry: {
+      payload: Prisma.$WaitlistEntryPayload<ExtArgs>
+      fields: Prisma.WaitlistEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WaitlistEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WaitlistEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.WaitlistEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WaitlistEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        findMany: {
+          args: Prisma.WaitlistEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        create: {
+          args: Prisma.WaitlistEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        createMany: {
+          args: Prisma.WaitlistEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WaitlistEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.WaitlistEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        update: {
+          args: Prisma.WaitlistEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.WaitlistEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WaitlistEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WaitlistEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.WaitlistEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.WaitlistEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWaitlistEntry>
+        }
+        groupBy: {
+          args: Prisma.WaitlistEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WaitlistEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    WaitlistSettings: {
+      payload: Prisma.$WaitlistSettingsPayload<ExtArgs>
+      fields: Prisma.WaitlistSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WaitlistSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WaitlistSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.WaitlistSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WaitlistSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.WaitlistSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.WaitlistSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.WaitlistSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WaitlistSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.WaitlistSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        update: {
+          args: Prisma.WaitlistSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.WaitlistSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WaitlistSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WaitlistSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.WaitlistSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.WaitlistSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWaitlistSettings>
+        }
+        groupBy: {
+          args: Prisma.WaitlistSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WaitlistSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1791,6 +1941,43 @@ export const ExpenseScalarFieldEnum = {
 } as const
 
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  requestedDate: 'requestedDate',
+  earliestMin: 'earliestMin',
+  latestEndMin: 'latestEndMin',
+  durationMin: 'durationMin',
+  phone: 'phone',
+  locale: 'locale',
+  consentAt: 'consentAt',
+  consentVersion: 'consentVersion',
+  revokedAt: 'revokedAt',
+  slotMessageId: 'slotMessageId',
+  slotFailedAt: 'slotFailedAt',
+  offeredMin: 'offeredMin',
+  warningMessageId: 'warningMessageId',
+  warningFailedAt: 'warningFailedAt',
+  slotClaimedAt: 'slotClaimedAt',
+  notifiedAt: 'notifiedAt',
+  warningDueAt: 'warningDueAt',
+  warningClaimedAt: 'warningClaimedAt',
+  warnedAt: 'warnedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
+
+
+export const WaitlistSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled'
+} as const
+
+export type WaitlistSettingsScalarFieldEnum = (typeof WaitlistSettingsScalarFieldEnum)[keyof typeof WaitlistSettingsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2090,6 +2277,8 @@ export type GlobalOmitConfig = {
   options?: Prisma.OptionsOmit
   appointmentAccounting?: Prisma.AppointmentAccountingOmit
   expense?: Prisma.ExpenseOmit
+  waitlistEntry?: Prisma.WaitlistEntryOmit
+  waitlistSettings?: Prisma.WaitlistSettingsOmit
 }
 
 /* Types for Logging */

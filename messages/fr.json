@@ -1,4 +1,19 @@
 {
+  "waitlist": {
+    "paused": "Liste en pause. Tu peux toujours retirer une demande existante.",
+    "title": "Liste d’attente",
+    "confirm": "Retirer cette demande et arrêter les alertes ?",
+    "leave": "Retirer",
+    "choose": "Choisir une journée complète",
+    "agree": "J’accepte de recevoir sur WhatsApp au {phone} une alerte en cas de place libre et un avis à 48 h pour cette date. Je peux me retirer ici à tout moment.",
+    "join": "Rejoindre la liste",
+    "joined": "Demande enregistrée, sans réservation.",
+    "duplicate": "Une demande existe déjà pour cette date.",
+    "invalid": "Vérifie les disponibilités, cette journée ne convient plus.",
+    "phone": "Vérifie le numéro dans ton profil.",
+    "empty": "Aucune autre journée complète ce mois-ci.",
+    "error": "Impossible de vérifier la liste. Réessaie."
+  },
   "booking": {
     "step": "Étape {step} sur 4",
     "back": "Retour",

@@ -11,10 +11,11 @@ import {
   getTomorrowBounds,
 } from "@/lib/whatsapp/reminder-schedule";
 
-function createReminderRequestedEvent(appointmentId: string) {
+function createReminderRequestedEvent(appointmentId: string, startsAt: string) {
+  const reminderKey = appointmentId + "-" + Date.parse(startsAt);
   return appointmentReminderRequestedEvent.create(
-    { appointmentId },
-    { id: `appointment-reminder-${appointmentId}` },
+    { appointmentId, startsAt, reminderKey },
+    { id: `appointment-reminder-${reminderKey}` },
   );
 }
 
@@ -28,33 +29,35 @@ export const dailyAppointmentReminderScheduler = inngest.createFunction(
       return { skipped: true, reason: "whatsapp-reminders-disabled" };
     }
 
-    const appointmentIds = await step.run(
-      "load-tomorrows-appointments",
-      async () => {
-        const { start, end } = getTomorrowBounds(new Date());
-        const appointments = await prisma.appointment.findMany({
-          where: {
-            startsAt: { gte: start, lt: end },
-            status: "CONFIRMED",
-            reminderSentAt: null,
-          },
-          select: { id: true },
-        });
+    const targets = await step.run("load-tomorrows-appointments", async () => {
+      const { start, end } = getTomorrowBounds(new Date());
+      const appointments = await prisma.appointment.findMany({
+        where: {
+          startsAt: { gte: start, lt: end },
+          status: "CONFIRMED",
+          reminderSentAt: null,
+        },
+        select: { id: true, startsAt: true },
+      });
 
-        return appointments.map(({ id }) => id);
-      },
-    );
+      return appointments.map(({ id, startsAt }) => ({
+        id,
+        startsAt: startsAt.toISOString(),
+      }));
+    });
 
-    if (appointmentIds.length === 0) {
+    if (targets.length === 0) {
       return { queued: 0 };
     }
 
     await step.sendEvent(
       "enqueue-tomorrows-appointment-reminders",
-      appointmentIds.map(createReminderRequestedEvent),
+      targets.map(({ id, startsAt }) =>
+        createReminderRequestedEvent(id, startsAt),
+      ),
     );
 
-    return { queued: appointmentIds.length };
+    return { queued: targets.length };
   },
 );
 
@@ -101,7 +104,7 @@ export const lateAppointmentReminderScheduler = inngest.createFunction(
 
     await step.sendEvent(
       "enqueue-late-appointment-reminder",
-      createReminderRequestedEvent(appointment.id),
+      createReminderRequestedEvent(appointment.id, startsAt.toISOString()),
     );
 
     return { queued: 1 };
@@ -111,7 +114,8 @@ export const lateAppointmentReminderScheduler = inngest.createFunction(
 export const appointmentReminderSender = inngest.createFunction(
   {
     id: "send-appointment-whatsapp-reminder",
-    idempotency: "event.data.appointmentId",
+    idempotency:
+      "event.data.reminderKey != null ? event.data.reminderKey : event.data.appointmentId",
     concurrency: 5,
     triggers: appointmentReminderRequestedEvent,
   },
@@ -140,8 +144,19 @@ export const appointmentReminderSender = inngest.createFunction(
         return { skipped: true, reason: "appointment-not-eligible" } as const;
       }
 
+      if (
+        (event.data.startsAt &&
+          event.data.startsAt !== appointment.startsAt.toISOString()) ||
+        getAppointmentReminderAt(appointment.startsAt) > new Date()
+      ) {
+        return { skipped: true, reason: "appointment-moved" } as const;
+      }
+
       if (appointment.startsAt <= new Date()) {
-        return { skipped: true, reason: "appointment-already-started" } as const;
+        return {
+          skipped: true,
+          reason: "appointment-already-started",
+        } as const;
       }
 
       const message = await sendAppointmentReminder({
@@ -150,7 +165,11 @@ export const appointmentReminderSender = inngest.createFunction(
         locale: appointment.locale,
       });
 
-      return { skipped: false, message } as const;
+      return {
+        skipped: false,
+        message,
+        startsAt: appointment.startsAt.toISOString(),
+      } as const;
     });
 
     if (result.skipped) {
@@ -161,6 +180,7 @@ export const appointmentReminderSender = inngest.createFunction(
       prisma.appointment.updateMany({
         where: {
           id: event.data.appointmentId,
+          startsAt: new Date(result.startsAt),
           reminderSentAt: null,
         },
         data: { reminderSentAt: new Date() },

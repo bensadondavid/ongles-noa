@@ -141,6 +141,7 @@ export function extractInboundMessages(event: unknown): InboundMessage[] {
 }
 
 export function logMessageStatuses(event: unknown) {
+  const failedIds: string[] = [];
   for (const entry of asArray(asRecord(event).entry)) {
     for (const change of asArray(asRecord(entry).changes)) {
       const value = asRecord(asRecord(change).value);
@@ -176,6 +177,10 @@ export function logMessageStatuses(event: unknown) {
         });
 
         if (status.status === "failed") {
+          if (
+            messageId && process.env.WHATSAPP_PHONE_NUMBER_ID &&
+            asRecord(value.metadata).phone_number_id === process.env.WHATSAPP_PHONE_NUMBER_ID
+          ) failedIds.push(messageId);
           console.error(log);
         } else {
           console.info(log);
@@ -183,4 +188,5 @@ export function logMessageStatuses(event: unknown) {
       }
     }
   }
+  return failedIds;
 }

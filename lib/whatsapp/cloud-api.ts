@@ -40,6 +40,8 @@ type WhatsAppTextInput = {
   replyToMessageId?: string;
 };
 
+export class WhatsAppRejected extends Error {}
+
 async function readWhatsAppResponse(response: Response) {
   const responseText = await response.text();
   let result: WhatsAppApiResponse = {};
@@ -58,6 +60,9 @@ async function readWhatsAppResponse(response: Response) {
 
   if (!response.ok) {
     const details = result.error;
+    if (details?.code && response.status >= 400 && response.status < 500 && response.status !== 408) {
+      throw new WhatsAppRejected("WhatsApp a refusé le message.");
+    }
     throw new Error(
       `Échec WhatsApp Cloud API (${response.status}${
         details?.code ? `/${details.code}` : ""
@@ -217,4 +222,15 @@ export async function sendWhatsAppVoice({
     id: await readWhatsAppResponse(response),
     status: "accepted" as const,
   };
+}
+
+export async function sendWaitlistTemplate(phone:string,locale:WhatsAppTemplateLanguage,name:string,parameters:string[]){
+  const config=getWhatsAppConfig();
+  const response=await fetch(`https://graph.facebook.com/${config.apiVersion}/${config.phoneNumberId}/messages`,{
+    method:"POST",headers:{Authorization:`Bearer ${config.accessToken}`,"Content-Type":"application/json"},
+    body:JSON.stringify({messaging_product:"whatsapp",to:normalizeWhatsAppPhoneNumber(phone),type:"template",template:{
+      name, language:{code:locale}, components:[{type:"body",parameters:parameters.map(text=>({type:"text",text}))}]
+    }}),signal:AbortSignal.timeout(15000)
+  });
+  return {id:await readWhatsAppResponse(response)};
 }

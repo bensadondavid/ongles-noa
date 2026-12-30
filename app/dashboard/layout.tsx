@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
   title: "Tableau de bord",
   description: "Gestion des disponibilités",
 };

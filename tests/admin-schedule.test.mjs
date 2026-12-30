@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getAppointmentDisplayStatus } from "../lib/booking/appointment-display-status.ts";
 import { dailyRevenue } from "../lib/booking/revenue.ts";
 import { DateTime } from "luxon";
-import { buildSchedule, nextSlot, TIME_ZONE } from "../lib/booking/admin-schedule.ts";
+import { buildSchedule, nextSlot, TIME_ZONE, duplicateIds, moveTarget } from "../lib/booking/admin-schedule.ts";
 
 const now = DateTime.fromISO("2026-12-31T09:00", { zone: TIME_ZONE });
 const rule = (day, start, end) => ({
@@ -55,4 +55,29 @@ test("daily estimates follow the selected date and exclude cancelled or pending 
   assert.deepEqual(dailyRevenue(rows, "2026-12-31"), { total: 230, missing: false });
   assert.deepEqual(dailyRevenue(rows, "2027-01-01"), { total: 150, missing: true });
   assert.deepEqual(dailyRevenue(rows, "2027-01-02"), { total: 0, missing: false });
+});
+
+test("moving keeps the original duration and uses Jerusalem time", () => {
+  const visit = booking(11, 15, "CONFIRMED");
+  const moved = moveTarget(visit, "2027-01-02", "10:00", now);
+  assert.equal(moved.count, 2);
+  assert.equal(moved.start.toUTC().toISO(), "2027-01-02T08:00:00.000Z");
+  assert.equal(moved.end.toFormat("HH:mm"), "14:00");
+  assert.equal(moveTarget(visit, "2026-12-31", "11:00", now), null);
+  assert.equal(moveTarget(visit, "2026-12-31", "08:00", now), null);
+  assert.equal(moveTarget(visit, "2027-02-30", "10:00", now), null);
+  for (const status of ["PENDING", "NO_SHOW", "CANCELLED"]) {
+    assert.equal(moveTarget({...visit, status}, "2027-01-02", "10:00", now), null);
+  }
+  assert.equal(moveTarget(booking(9,11,"CONFIRMED"), "2027-01-02", "10:00", now), null);
+});
+
+test("copies only unambiguous active catalog items", () => {
+  const catalog = [
+    {id:"a",name:"Gel",isActive:true},
+    {id:"b",name:"Old",isActive:false},
+    {id:"c",name:"Other",isActive:true},
+    {id:"d",name:"Other",isActive:true},
+  ];
+  assert.deepEqual(duplicateIds(["Gel","Old","Other","Unknown"],catalog),["a"]);
 });

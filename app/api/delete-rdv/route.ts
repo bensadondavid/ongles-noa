@@ -3,7 +3,7 @@ import { prisma } from "@/lib/data/prisma";
 import { auth } from "@/lib/auth/auth";
 import { sendCancelledAppointmentPush } from "@/lib/push/admin-push";
 
-const CANCELLATION_DEADLINE_MS = 48 * 60 * 60 * 1000;
+import { CANCELLATION_DEADLINE_MS } from "@/lib/booking/notice";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -54,6 +54,7 @@ export async function DELETE(req: NextRequest) {
       where: {
         id,
         userId: session.user.id,
+        startsAt: appointment.startsAt,
         status: { not: "CANCELLED" },
       },
       data: {

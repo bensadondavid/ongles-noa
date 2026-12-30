@@ -56,3 +56,19 @@ export function nextSlot(days: Schedule, from: string, count: number) {
     if (slot) return { date, time: slot.time };
   }
 }
+
+export function moveTarget(source: {startsAt: Date; endsAt: Date; status: string}, date: string, time: string, now: DateTime) {
+  const start = DateTime.fromISO(date + "T" + time, { zone: TIME_ZONE });
+  const duration = (+source.endsAt - +source.startsAt) / 60000;
+  if (source.status !== "CONFIRMED" || +source.startsAt <= +now ||
+      !start.isValid || start.toFormat("yyyy-MM-dd'T'HH:mm") !== date + "T" + time ||
+      start <= now || +start === +source.startsAt || duration <= 0 || duration % SLOT_MIN !== 0) return null;
+  return { start, end: start.plus({minutes: duration}), count: duration / SLOT_MIN };
+}
+
+export function duplicateIds(names: string[], catalog: {id: string; name: string; isActive: boolean}[]) {
+  return names.flatMap(name => {
+    const matches = catalog.filter(item => item.isActive && item.name === name);
+    return matches.length === 1 ? [matches[0].id] : [];
+  });
+}

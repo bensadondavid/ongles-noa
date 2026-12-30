@@ -1,3 +1,12 @@
+function dashboardTarget(url) {
+  if (
+    typeof url === "string" &&
+    /^\/dashboard\/messages(?:\?waitlist=\d{4}-\d{2}-\d{2})?$/.test(url)
+  )
+    return url;
+  return "/dashboard";
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -13,21 +22,24 @@ self.addEventListener("push", (event) => {
       icon: "/logo-noa-fav.png",
       badge: "/logo-noa-fav.png",
       tag: data.tag,
-      data: { url: data.url === "/dashboard/messages" ? data.url : "/dashboard" },
+      data: { url: dashboardTarget(data.url) },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = event.notification.data?.url === "/dashboard/messages"
-    ? "/dashboard/messages"
-    : "/dashboard";
+  const url = dashboardTarget(event.notification.data?.url);
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      const target = windows.find((window) => new URL(window.url).pathname === url);
-      if (target) return target.navigate(url).then((window) => window?.focus());
-      return clients.openWindow(url);
-    }),
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windows) => {
+        const target = windows.find(
+          (window) => new URL(window.url).pathname === url.split("?")[0],
+        );
+        if (target)
+          return target.navigate(url).then((window) => window?.focus());
+        return clients.openWindow(url);
+      }),
   );
 });

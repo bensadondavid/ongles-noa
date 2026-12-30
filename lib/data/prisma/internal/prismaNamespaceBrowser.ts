@@ -65,7 +65,9 @@ export const ModelName = {
   Prestations: 'Prestations',
   Options: 'Options',
   AppointmentAccounting: 'AppointmentAccounting',
-  Expense: 'Expense'
+  Expense: 'Expense',
+  WaitlistEntry: 'WaitlistEntry',
+  WaitlistSettings: 'WaitlistSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -308,6 +310,43 @@ export const ExpenseScalarFieldEnum = {
 } as const
 
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  requestedDate: 'requestedDate',
+  earliestMin: 'earliestMin',
+  latestEndMin: 'latestEndMin',
+  durationMin: 'durationMin',
+  phone: 'phone',
+  locale: 'locale',
+  consentAt: 'consentAt',
+  consentVersion: 'consentVersion',
+  revokedAt: 'revokedAt',
+  slotMessageId: 'slotMessageId',
+  slotFailedAt: 'slotFailedAt',
+  offeredMin: 'offeredMin',
+  warningMessageId: 'warningMessageId',
+  warningFailedAt: 'warningFailedAt',
+  slotClaimedAt: 'slotClaimedAt',
+  notifiedAt: 'notifiedAt',
+  warningDueAt: 'warningDueAt',
+  warningClaimedAt: 'warningClaimedAt',
+  warnedAt: 'warnedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
+
+
+export const WaitlistSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled'
+} as const
+
+export type WaitlistSettingsScalarFieldEnum = (typeof WaitlistSettingsScalarFieldEnum)[keyof typeof WaitlistSettingsScalarFieldEnum]
 
 
 export const SortOrder = {

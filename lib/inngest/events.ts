@@ -12,7 +12,11 @@ export const appointmentCreatedEvent = eventType("appointment/created", {
 export const appointmentReminderRequestedEvent = eventType(
   "appointment/reminder.requested",
   {
-    schema: appointmentEventSchema,
+    schema: appointmentEventSchema.extend({
+      // Optional for events queued before the rescheduling rollout.
+      startsAt: z.iso.datetime().optional(),
+      reminderKey: z.string().optional(),
+    }),
   },
 );
 
