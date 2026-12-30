@@ -1,10 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
+import { useState, useTransition } from "react";
+import { EllipsisVertical, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteWhatsAppConversation } from "@/app/dashboard/messages/actions";
-import { Button } from "@/components/ui/button";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +15,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 type DeleteConversationButtonProps = {
@@ -26,6 +26,7 @@ export function DeleteConversationButton({
   phone,
   contactName,
 }: DeleteConversationButtonProps) {
+  const [confirm, setConfirm] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function deleteConversation() {
@@ -40,20 +41,31 @@ export function DeleteConversationButton({
   }
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          type="button"
-          aria-label="Supprimer la conversation"
-          variant="ghost"
-          size="sm"
+    <AlertDialog open={confirm} onOpenChange={setConfirm}>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger
           disabled={pending}
-          className="rounded-full text-white/45 hover:bg-red-400/10 hover:text-red-200"
+          aria-label="Options de la conversation"
+          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-[#4f3b34]/10"
         >
-          <Trash2 aria-hidden="true" />
-          <span className="hidden sm:inline">Supprimer</span>
-        </Button>
-      </AlertDialogTrigger>
+          <EllipsisVertical size={19} />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            align="end"
+            sideOffset={4}
+            className="z-50 rounded-xl border border-[#cdbbb2] bg-white p-1 font-sans text-sm shadow-xl"
+          >
+            <DropdownMenu.Item
+              onSelect={() => setConfirm(true)}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-[#873e49] outline-none focus:bg-rose-300/10"
+            >
+              <Trash2 size={16} />
+              Supprimer la conversation
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Supprimer cette conversation ?</AlertDialogTitle>

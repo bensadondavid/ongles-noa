@@ -67,22 +67,60 @@ the SDK. Use an authorized Vercel development identity for integration tests.
 
 Sync Inngest after deployment. `download-whatsapp-media` receives only a local
 row ID. It requests a fresh Meta URL on each attempt. Pending imports older
-than five minutes are checked every ten minutes. Failed downloads can be
+than five minutes are checked at the start of each hour. The normal webhook
+path still queues imports immediately. Failed downloads can be
 retried from the conversation while Meta still has the file. Images are
 limited to 5 MiB and audio, video and PDF files to 16 MiB each. The dashboard
-uses native browser playback with a download fallback. There is no automatic
-expiration. Deleting a conversation removes its private files.
+uses native browser playback with a download fallback. Deleting a conversation
+removes its private files.
 
 Verify with a test contact, a captioned photo and a voice note. Confirm that
 the files open only for administrators, that duplicates do not create extra
 messages and that mobile playback works on the target device. Read badges
 are shared across administrators and do not send Meta read receipts.
 
-Depuis `/dashboard/messages`, un administrateur peut répondre en texte pendant
-les 24 heures qui suivent le dernier message du contact. Les réponses envoyées
-sont enregistrées dans `WhatsAppOutboundMessage` et affichées dans la
-conversation. Une fois cette fenêtre terminée, WhatsApp impose l'utilisation
-d'un modèle approuvé.
+### Storage and retention
+
+Apply both `20261230220000_whatsapp_voice_replies` and
+`20261231001000_whatsapp_media_retention` in order before deployment. Sync
+Inngest and check that `clean-whatsapp-media` is registered. Previously
+stored incoming files get a full grace period starting at migration time.
+
+Incoming JPEG and PNG images above 500,000 bytes are processed with Sharp
+before private upload. The longest side is capped at 1,920 pixels in the
+optimized version. Keep the original if decoding fails, the image exceeds
+the decoder's pixel budget or the result would be larger.
+
+The admin inbox warns at 600 MB of tracked WhatsApp files. This is a
+snapshot of retained bytes in Postgres, excluding public gallery assets,
+not a Vercel billing meter. One MB is 1,000,000 bytes. Every day at 04:00
+Asia/Jerusalem the job deletes all photos stored for at least seven full
+days, regardless of download history. If the initial snapshot reaches
+750 MB, the job also removes the oldest remaining media over 90 days old,
+including sent voice notes, until at most 600 MB remain or no eligible files
+remain. Only the private store is targeted. Message text, captions, and
+timestamps survive. There is no hard cap on recent media.
+
+### Voice notes and quoted messages
+
+Apply `20261230220000_whatsapp_voice_replies` before deploying the updated
+inbox. Sync Inngest to activate the hourly recovery schedule. No additional
+Blob credentials are required. The browser loads the same-origin encoder
+from `/api/whatsapp/encoder` and requests microphone access on user interaction.
+The recording stays in memory for preview until explicitly submitted.
+Recording stops after 3 minutes or when the page is hidden. The server
+accepts mono Ogg Opus notes up to 900 KiB to fit the default action limit.
+
+Both text and voice replies require a customer message within 24 hours.
+A selected quote must belong to that phone number. Without a selection,
+the message is sent without a quote. The server stores the outgoing voice
+note privately and uploads it to Meta by media ID for delivery. On ambiguous
+delivery errors, check with the recipient before retrying to avoid duplicates.
+
+Test with an authorized test contact on a microphone-enabled HTTPS device.
+Check recording, preview, discard, delivery, private playback after refresh
+and quoted replies in both directions. Check that the microphone stops
+when leaving a conversation. Do not send real messages from automated tests.
 
 ## 3. Relier Inngest
 
@@ -126,3 +164,13 @@ détail libre d'erreur n'est journalisé par ce diagnostic.
 
 Test local du webhook (sans envoi réel) :
 `node --experimental-strip-types --test tests/whatsapp-webhook.test.mjs`.
+
+### Inbox display checks
+
+Verify the unread filter, sidebar count, right swipe to quote, keyboard
+access to the reply arrow and return-to-latest button with a long thread.
+Calendar labels and estimated photo deletion times use Asia/Jerusalem.
+The client link is shown only for a unique normalized client phone match.
+Local numbers follow the booking form's Israeli default. The link does not
+create or modify any account or booking. Voice playback loads on demand
+and supports 1×, 1.5× and 2× without downloading every file on page load.

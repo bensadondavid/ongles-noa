@@ -177,10 +177,13 @@ model WhatsAppInboundMessage {
   mediaSize     Int?
   mediaPath     String?
   mediaStatus   String?
+  // Retention starts when the private file becomes available, including after retries.
+  mediaStoredAt DateTime?
   isVoice       Boolean   @default(false)
   readAt        DateTime?
   id            String    @id @default(cuid())
   messageId     String    @unique
+  replyToMessageId String?
   fromPhone     String
   profileName   String?
   type          String
@@ -197,6 +200,9 @@ model WhatsAppOutboundMessage {
   id               String   @id @default(cuid())
   messageId        String   @unique
   toPhone          String
+  // A private Ogg/Opus recording, absent for text replies.
+  voicePath        String?
+  voiceSize        Int?
   text             String
   replyToMessageId String?
   status           String   @default("accepted")

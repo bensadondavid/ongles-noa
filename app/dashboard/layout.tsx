@@ -1,3 +1,5 @@
+import { verifAdmin } from "@/lib/auth/verif-admin";
+import { prisma } from "@/lib/data/prisma";
 import type { Metadata } from "next";
 import "../globals.css";
 import { Nixie_One } from "next/font/google";
@@ -21,16 +23,20 @@ const nixieOne = Nixie_One({
   display: "swap",
 });
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await verifAdmin();
+  const unread = await prisma.whatsAppInboundMessage.count({
+    where: { readAt: null },
+  });
   return (
     <html lang="fr" className={`${nixieOne.variable} h-full antialiased`}>
       <body className="min-h-full bg-background font-primary text-white">
         <SidebarProvider className="min-h-0 h-screen">
-          <AppSidebarDashboard />
+          <AppSidebarDashboard unread={unread} />
           <SidebarInset className="min-w-0">
             <SidebarTrigger className="absolute top-4 left-4 z-20" />
             {children}

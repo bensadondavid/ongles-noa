@@ -41,10 +41,12 @@ export type WhatsAppInboundMessageMinAggregateOutputType = {
   mediaSize: number | null
   mediaPath: string | null
   mediaStatus: string | null
+  mediaStoredAt: Date | null
   isVoice: boolean | null
   readAt: Date | null
   id: string | null
   messageId: string | null
+  replyToMessageId: string | null
   fromPhone: string | null
   profileName: string | null
   type: string | null
@@ -60,10 +62,12 @@ export type WhatsAppInboundMessageMaxAggregateOutputType = {
   mediaSize: number | null
   mediaPath: string | null
   mediaStatus: string | null
+  mediaStoredAt: Date | null
   isVoice: boolean | null
   readAt: Date | null
   id: string | null
   messageId: string | null
+  replyToMessageId: string | null
   fromPhone: string | null
   profileName: string | null
   type: string | null
@@ -79,10 +83,12 @@ export type WhatsAppInboundMessageCountAggregateOutputType = {
   mediaSize: number
   mediaPath: number
   mediaStatus: number
+  mediaStoredAt: number
   isVoice: number
   readAt: number
   id: number
   messageId: number
+  replyToMessageId: number
   fromPhone: number
   profileName: number
   type: number
@@ -108,10 +114,12 @@ export type WhatsAppInboundMessageMinAggregateInputType = {
   mediaSize?: true
   mediaPath?: true
   mediaStatus?: true
+  mediaStoredAt?: true
   isVoice?: true
   readAt?: true
   id?: true
   messageId?: true
+  replyToMessageId?: true
   fromPhone?: true
   profileName?: true
   type?: true
@@ -127,10 +135,12 @@ export type WhatsAppInboundMessageMaxAggregateInputType = {
   mediaSize?: true
   mediaPath?: true
   mediaStatus?: true
+  mediaStoredAt?: true
   isVoice?: true
   readAt?: true
   id?: true
   messageId?: true
+  replyToMessageId?: true
   fromPhone?: true
   profileName?: true
   type?: true
@@ -146,10 +156,12 @@ export type WhatsAppInboundMessageCountAggregateInputType = {
   mediaSize?: true
   mediaPath?: true
   mediaStatus?: true
+  mediaStoredAt?: true
   isVoice?: true
   readAt?: true
   id?: true
   messageId?: true
+  replyToMessageId?: true
   fromPhone?: true
   profileName?: true
   type?: true
@@ -252,10 +264,12 @@ export type WhatsAppInboundMessageGroupByOutputType = {
   mediaSize: number | null
   mediaPath: string | null
   mediaStatus: string | null
+  mediaStoredAt: Date | null
   isVoice: boolean
   readAt: Date | null
   id: string
   messageId: string
+  replyToMessageId: string | null
   fromPhone: string
   profileName: string | null
   type: string
@@ -294,10 +308,12 @@ export type WhatsAppInboundMessageWhereInput = {
   mediaSize?: Prisma.IntNullableFilter<"WhatsAppInboundMessage"> | number | null
   mediaPath?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   mediaStatus?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
+  mediaStoredAt?: Prisma.DateTimeNullableFilter<"WhatsAppInboundMessage"> | Date | string | null
   isVoice?: Prisma.BoolFilter<"WhatsAppInboundMessage"> | boolean
   readAt?: Prisma.DateTimeNullableFilter<"WhatsAppInboundMessage"> | Date | string | null
   id?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
   messageId?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
+  replyToMessageId?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   fromPhone?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
   profileName?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   type?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
@@ -313,10 +329,12 @@ export type WhatsAppInboundMessageOrderByWithRelationInput = {
   mediaSize?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaPath?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaStoredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isVoice?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   fromPhone?: Prisma.SortOrder
   profileName?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -337,8 +355,10 @@ export type WhatsAppInboundMessageWhereUniqueInput = Prisma.AtLeast<{
   mediaSize?: Prisma.IntNullableFilter<"WhatsAppInboundMessage"> | number | null
   mediaPath?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   mediaStatus?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
+  mediaStoredAt?: Prisma.DateTimeNullableFilter<"WhatsAppInboundMessage"> | Date | string | null
   isVoice?: Prisma.BoolFilter<"WhatsAppInboundMessage"> | boolean
   readAt?: Prisma.DateTimeNullableFilter<"WhatsAppInboundMessage"> | Date | string | null
+  replyToMessageId?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   fromPhone?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
   profileName?: Prisma.StringNullableFilter<"WhatsAppInboundMessage"> | string | null
   type?: Prisma.StringFilter<"WhatsAppInboundMessage"> | string
@@ -354,10 +374,12 @@ export type WhatsAppInboundMessageOrderByWithAggregationInput = {
   mediaSize?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaPath?: Prisma.SortOrderInput | Prisma.SortOrder
   mediaStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediaStoredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isVoice?: Prisma.SortOrder
   readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   fromPhone?: Prisma.SortOrder
   profileName?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -381,10 +403,12 @@ export type WhatsAppInboundMessageScalarWhereWithAggregatesInput = {
   mediaSize?: Prisma.IntNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | number | null
   mediaPath?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | string | null
   mediaStatus?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | string | null
+  mediaStoredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | Date | string | null
   isVoice?: Prisma.BoolWithAggregatesFilter<"WhatsAppInboundMessage"> | boolean
   readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | Date | string | null
   id?: Prisma.StringWithAggregatesFilter<"WhatsAppInboundMessage"> | string
   messageId?: Prisma.StringWithAggregatesFilter<"WhatsAppInboundMessage"> | string
+  replyToMessageId?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | string | null
   fromPhone?: Prisma.StringWithAggregatesFilter<"WhatsAppInboundMessage"> | string
   profileName?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppInboundMessage"> | string | null
   type?: Prisma.StringWithAggregatesFilter<"WhatsAppInboundMessage"> | string
@@ -400,10 +424,12 @@ export type WhatsAppInboundMessageCreateInput = {
   mediaSize?: number | null
   mediaPath?: string | null
   mediaStatus?: string | null
+  mediaStoredAt?: Date | string | null
   isVoice?: boolean
   readAt?: Date | string | null
   id?: string
   messageId: string
+  replyToMessageId?: string | null
   fromPhone: string
   profileName?: string | null
   type: string
@@ -419,10 +445,12 @@ export type WhatsAppInboundMessageUncheckedCreateInput = {
   mediaSize?: number | null
   mediaPath?: string | null
   mediaStatus?: string | null
+  mediaStoredAt?: Date | string | null
   isVoice?: boolean
   readAt?: Date | string | null
   id?: string
   messageId: string
+  replyToMessageId?: string | null
   fromPhone: string
   profileName?: string | null
   type: string
@@ -438,10 +466,12 @@ export type WhatsAppInboundMessageUpdateInput = {
   mediaSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   mediaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaStoredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isVoice?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromPhone?: Prisma.StringFieldUpdateOperationsInput | string
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -457,10 +487,12 @@ export type WhatsAppInboundMessageUncheckedUpdateInput = {
   mediaSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   mediaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaStoredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isVoice?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromPhone?: Prisma.StringFieldUpdateOperationsInput | string
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -476,10 +508,12 @@ export type WhatsAppInboundMessageCreateManyInput = {
   mediaSize?: number | null
   mediaPath?: string | null
   mediaStatus?: string | null
+  mediaStoredAt?: Date | string | null
   isVoice?: boolean
   readAt?: Date | string | null
   id?: string
   messageId: string
+  replyToMessageId?: string | null
   fromPhone: string
   profileName?: string | null
   type: string
@@ -495,10 +529,12 @@ export type WhatsAppInboundMessageUpdateManyMutationInput = {
   mediaSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   mediaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaStoredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isVoice?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromPhone?: Prisma.StringFieldUpdateOperationsInput | string
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -514,10 +550,12 @@ export type WhatsAppInboundMessageUncheckedUpdateManyInput = {
   mediaSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   mediaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaStoredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isVoice?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromPhone?: Prisma.StringFieldUpdateOperationsInput | string
   profileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
@@ -533,10 +571,12 @@ export type WhatsAppInboundMessageCountOrderByAggregateInput = {
   mediaSize?: Prisma.SortOrder
   mediaPath?: Prisma.SortOrder
   mediaStatus?: Prisma.SortOrder
+  mediaStoredAt?: Prisma.SortOrder
   isVoice?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   fromPhone?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -556,10 +596,12 @@ export type WhatsAppInboundMessageMaxOrderByAggregateInput = {
   mediaSize?: Prisma.SortOrder
   mediaPath?: Prisma.SortOrder
   mediaStatus?: Prisma.SortOrder
+  mediaStoredAt?: Prisma.SortOrder
   isVoice?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   fromPhone?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -575,10 +617,12 @@ export type WhatsAppInboundMessageMinOrderByAggregateInput = {
   mediaSize?: Prisma.SortOrder
   mediaPath?: Prisma.SortOrder
   mediaStatus?: Prisma.SortOrder
+  mediaStoredAt?: Prisma.SortOrder
   isVoice?: Prisma.SortOrder
   readAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   fromPhone?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
   type?: Prisma.SortOrder
@@ -608,10 +652,12 @@ export type WhatsAppInboundMessageSelect<ExtArgs extends runtime.Types.Extension
   mediaSize?: boolean
   mediaPath?: boolean
   mediaStatus?: boolean
+  mediaStoredAt?: boolean
   isVoice?: boolean
   readAt?: boolean
   id?: boolean
   messageId?: boolean
+  replyToMessageId?: boolean
   fromPhone?: boolean
   profileName?: boolean
   type?: boolean
@@ -627,10 +673,12 @@ export type WhatsAppInboundMessageSelectCreateManyAndReturn<ExtArgs extends runt
   mediaSize?: boolean
   mediaPath?: boolean
   mediaStatus?: boolean
+  mediaStoredAt?: boolean
   isVoice?: boolean
   readAt?: boolean
   id?: boolean
   messageId?: boolean
+  replyToMessageId?: boolean
   fromPhone?: boolean
   profileName?: boolean
   type?: boolean
@@ -646,10 +694,12 @@ export type WhatsAppInboundMessageSelectUpdateManyAndReturn<ExtArgs extends runt
   mediaSize?: boolean
   mediaPath?: boolean
   mediaStatus?: boolean
+  mediaStoredAt?: boolean
   isVoice?: boolean
   readAt?: boolean
   id?: boolean
   messageId?: boolean
+  replyToMessageId?: boolean
   fromPhone?: boolean
   profileName?: boolean
   type?: boolean
@@ -665,10 +715,12 @@ export type WhatsAppInboundMessageSelectScalar = {
   mediaSize?: boolean
   mediaPath?: boolean
   mediaStatus?: boolean
+  mediaStoredAt?: boolean
   isVoice?: boolean
   readAt?: boolean
   id?: boolean
   messageId?: boolean
+  replyToMessageId?: boolean
   fromPhone?: boolean
   profileName?: boolean
   type?: boolean
@@ -677,7 +729,7 @@ export type WhatsAppInboundMessageSelectScalar = {
   createdAt?: boolean
 }
 
-export type WhatsAppInboundMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"mediaId" | "mediaMimeType" | "mediaFilename" | "mediaSize" | "mediaPath" | "mediaStatus" | "isVoice" | "readAt" | "id" | "messageId" | "fromPhone" | "profileName" | "type" | "text" | "receivedAt" | "createdAt", ExtArgs["result"]["whatsAppInboundMessage"]>
+export type WhatsAppInboundMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"mediaId" | "mediaMimeType" | "mediaFilename" | "mediaSize" | "mediaPath" | "mediaStatus" | "mediaStoredAt" | "isVoice" | "readAt" | "id" | "messageId" | "replyToMessageId" | "fromPhone" | "profileName" | "type" | "text" | "receivedAt" | "createdAt", ExtArgs["result"]["whatsAppInboundMessage"]>
 
 export type $WhatsAppInboundMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WhatsAppInboundMessage"
@@ -689,10 +741,12 @@ export type $WhatsAppInboundMessagePayload<ExtArgs extends runtime.Types.Extensi
     mediaSize: number | null
     mediaPath: string | null
     mediaStatus: string | null
+    mediaStoredAt: Date | null
     isVoice: boolean
     readAt: Date | null
     id: string
     messageId: string
+    replyToMessageId: string | null
     fromPhone: string
     profileName: string | null
     type: string
@@ -1128,10 +1182,12 @@ export interface WhatsAppInboundMessageFieldRefs {
   readonly mediaSize: Prisma.FieldRef<"WhatsAppInboundMessage", 'Int'>
   readonly mediaPath: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
   readonly mediaStatus: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
+  readonly mediaStoredAt: Prisma.FieldRef<"WhatsAppInboundMessage", 'DateTime'>
   readonly isVoice: Prisma.FieldRef<"WhatsAppInboundMessage", 'Boolean'>
   readonly readAt: Prisma.FieldRef<"WhatsAppInboundMessage", 'DateTime'>
   readonly id: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
   readonly messageId: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
+  readonly replyToMessageId: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
   readonly fromPhone: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
   readonly profileName: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>
   readonly type: Prisma.FieldRef<"WhatsAppInboundMessage", 'String'>

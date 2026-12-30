@@ -18,10 +18,12 @@ const appointmentDateFormatter = new Intl.DateTimeFormat("fr-FR", {
 export default async function Users({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; client?: string }>;
 }) {
   await verifAdmin();
-  const rawQuery = (await searchParams).q;
+  const { q: rawQuery, client } = await searchParams;
+  const clientId =
+    typeof client === "string" && client.length <= 128 ? client : undefined;
   const query =
     typeof rawQuery === "string" ? rawQuery.trim().slice(0, 120) : "";
   const now = new Date();
@@ -29,6 +31,7 @@ export default async function Users({
   const users = await prisma.user.findMany({
     where: {
       role: "CLIENT",
+      ...(clientId ? { id: clientId } : {}),
       ...(query
         ? {
             OR: [
@@ -84,7 +87,7 @@ export default async function Users({
           >
             Rechercher
           </button>
-          {query && (
+          {(query || clientId) && (
             <Link
               href="/dashboard/users"
               className="rounded-lg border border-white/30 px-4 py-2 text-center font-semibold text-white hover:bg-white/10"
@@ -107,7 +110,10 @@ export default async function Users({
               key={user.id}
               className="w-full max-w-4xl wrap-anywhere rounded-2xl bg-border/40 text-white"
             >
-              <details className="group">
+              <details
+                className="group"
+                open={clientId === user.id || undefined}
+              >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 font-bold outline-none focus-visible:ring-2 focus-visible:ring-white [&::-webkit-details-marker]:hidden">
                   <span>
                     {index + 1}. {user.name}

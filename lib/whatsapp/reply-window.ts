@@ -1,4 +1,4 @@
-const REPLY_WINDOW_MS = 24 * 60 * 60 * 1_000;
+export const REPLY_WINDOW_MS = 24 * 60 * 60 * 1_000;
 
 export function isWhatsAppReplyWindowOpen(
   receivedAt: Date,

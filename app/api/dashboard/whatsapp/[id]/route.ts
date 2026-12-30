@@ -10,15 +10,28 @@ export async function GET(
 ) {
   await verifAdmin();
   const { id } = await params;
-  const row = await prisma.whatsAppInboundMessage.findUnique({
-    where: { id },
-    select: {
-      mediaPath: true,
-      mediaMimeType: true,
-      type: true,
-      mediaStatus: true,
-    },
-  });
+  const sent = new URL(request.url).searchParams.has("sent");
+  const row = sent
+    ? await prisma.whatsAppOutboundMessage
+        .findUnique({
+          where: { id },
+          select: { voicePath: true },
+        })
+        .then((message) => ({
+          mediaPath: message?.voicePath,
+          mediaMimeType: "audio/ogg",
+          type: "audio",
+          mediaStatus: "ready",
+        }))
+    : await prisma.whatsAppInboundMessage.findUnique({
+        where: { id },
+        select: {
+          mediaPath: true,
+          mediaMimeType: true,
+          type: true,
+          mediaStatus: true,
+        },
+      });
   const mime = row && mediaType(row.type, row.mediaMimeType);
   if (
     !row?.mediaPath?.startsWith("whatsapp/") ||

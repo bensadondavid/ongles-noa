@@ -1,3 +1,4 @@
+import { cleanWhatsAppMedia } from "@/lib/inngest/functions/whatsapp-retention";
 import {
   downloadWhatsAppMedia,
   recoverWhatsAppMedia,
@@ -15,6 +16,7 @@ export const maxDuration = 300;
 export const { GET, POST, PUT } = serve({
   client: inngest,
   functions: [
+    cleanWhatsAppMedia,
     downloadWhatsAppMedia,
     recoverWhatsAppMedia,
     dailyAppointmentReminderScheduler,

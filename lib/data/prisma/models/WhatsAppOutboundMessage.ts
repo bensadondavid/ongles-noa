@@ -20,14 +20,26 @@ export type WhatsAppOutboundMessageModel = runtime.Types.Result.DefaultSelection
 
 export type AggregateWhatsAppOutboundMessage = {
   _count: WhatsAppOutboundMessageCountAggregateOutputType | null
+  _avg: WhatsAppOutboundMessageAvgAggregateOutputType | null
+  _sum: WhatsAppOutboundMessageSumAggregateOutputType | null
   _min: WhatsAppOutboundMessageMinAggregateOutputType | null
   _max: WhatsAppOutboundMessageMaxAggregateOutputType | null
+}
+
+export type WhatsAppOutboundMessageAvgAggregateOutputType = {
+  voiceSize: number | null
+}
+
+export type WhatsAppOutboundMessageSumAggregateOutputType = {
+  voiceSize: number | null
 }
 
 export type WhatsAppOutboundMessageMinAggregateOutputType = {
   id: string | null
   messageId: string | null
   toPhone: string | null
+  voicePath: string | null
+  voiceSize: number | null
   text: string | null
   replyToMessageId: string | null
   status: string | null
@@ -39,6 +51,8 @@ export type WhatsAppOutboundMessageMaxAggregateOutputType = {
   id: string | null
   messageId: string | null
   toPhone: string | null
+  voicePath: string | null
+  voiceSize: number | null
   text: string | null
   replyToMessageId: string | null
   status: string | null
@@ -50,6 +64,8 @@ export type WhatsAppOutboundMessageCountAggregateOutputType = {
   id: number
   messageId: number
   toPhone: number
+  voicePath: number
+  voiceSize: number
   text: number
   replyToMessageId: number
   status: number
@@ -59,10 +75,20 @@ export type WhatsAppOutboundMessageCountAggregateOutputType = {
 }
 
 
+export type WhatsAppOutboundMessageAvgAggregateInputType = {
+  voiceSize?: true
+}
+
+export type WhatsAppOutboundMessageSumAggregateInputType = {
+  voiceSize?: true
+}
+
 export type WhatsAppOutboundMessageMinAggregateInputType = {
   id?: true
   messageId?: true
   toPhone?: true
+  voicePath?: true
+  voiceSize?: true
   text?: true
   replyToMessageId?: true
   status?: true
@@ -74,6 +100,8 @@ export type WhatsAppOutboundMessageMaxAggregateInputType = {
   id?: true
   messageId?: true
   toPhone?: true
+  voicePath?: true
+  voiceSize?: true
   text?: true
   replyToMessageId?: true
   status?: true
@@ -85,6 +113,8 @@ export type WhatsAppOutboundMessageCountAggregateInputType = {
   id?: true
   messageId?: true
   toPhone?: true
+  voicePath?: true
+  voiceSize?: true
   text?: true
   replyToMessageId?: true
   status?: true
@@ -131,6 +161,18 @@ export type WhatsAppOutboundMessageAggregateArgs<ExtArgs extends runtime.Types.E
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: WhatsAppOutboundMessageAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: WhatsAppOutboundMessageSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: WhatsAppOutboundMessageMinAggregateInputType
@@ -161,6 +203,8 @@ export type WhatsAppOutboundMessageGroupByArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   _count?: WhatsAppOutboundMessageCountAggregateInputType | true
+  _avg?: WhatsAppOutboundMessageAvgAggregateInputType
+  _sum?: WhatsAppOutboundMessageSumAggregateInputType
   _min?: WhatsAppOutboundMessageMinAggregateInputType
   _max?: WhatsAppOutboundMessageMaxAggregateInputType
 }
@@ -169,12 +213,16 @@ export type WhatsAppOutboundMessageGroupByOutputType = {
   id: string
   messageId: string
   toPhone: string
+  voicePath: string | null
+  voiceSize: number | null
   text: string
   replyToMessageId: string | null
   status: string
   sentAt: Date
   createdAt: Date
   _count: WhatsAppOutboundMessageCountAggregateOutputType | null
+  _avg: WhatsAppOutboundMessageAvgAggregateOutputType | null
+  _sum: WhatsAppOutboundMessageSumAggregateOutputType | null
   _min: WhatsAppOutboundMessageMinAggregateOutputType | null
   _max: WhatsAppOutboundMessageMaxAggregateOutputType | null
 }
@@ -201,6 +249,8 @@ export type WhatsAppOutboundMessageWhereInput = {
   id?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
   messageId?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
   toPhone?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
+  voicePath?: Prisma.StringNullableFilter<"WhatsAppOutboundMessage"> | string | null
+  voiceSize?: Prisma.IntNullableFilter<"WhatsAppOutboundMessage"> | number | null
   text?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
   replyToMessageId?: Prisma.StringNullableFilter<"WhatsAppOutboundMessage"> | string | null
   status?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
@@ -212,6 +262,8 @@ export type WhatsAppOutboundMessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   toPhone?: Prisma.SortOrder
+  voicePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  voiceSize?: Prisma.SortOrderInput | Prisma.SortOrder
   text?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -226,6 +278,8 @@ export type WhatsAppOutboundMessageWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.WhatsAppOutboundMessageWhereInput[]
   NOT?: Prisma.WhatsAppOutboundMessageWhereInput | Prisma.WhatsAppOutboundMessageWhereInput[]
   toPhone?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
+  voicePath?: Prisma.StringNullableFilter<"WhatsAppOutboundMessage"> | string | null
+  voiceSize?: Prisma.IntNullableFilter<"WhatsAppOutboundMessage"> | number | null
   text?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
   replyToMessageId?: Prisma.StringNullableFilter<"WhatsAppOutboundMessage"> | string | null
   status?: Prisma.StringFilter<"WhatsAppOutboundMessage"> | string
@@ -237,14 +291,18 @@ export type WhatsAppOutboundMessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   toPhone?: Prisma.SortOrder
+  voicePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  voiceSize?: Prisma.SortOrderInput | Prisma.SortOrder
   text?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.WhatsAppOutboundMessageCountOrderByAggregateInput
+  _avg?: Prisma.WhatsAppOutboundMessageAvgOrderByAggregateInput
   _max?: Prisma.WhatsAppOutboundMessageMaxOrderByAggregateInput
   _min?: Prisma.WhatsAppOutboundMessageMinOrderByAggregateInput
+  _sum?: Prisma.WhatsAppOutboundMessageSumOrderByAggregateInput
 }
 
 export type WhatsAppOutboundMessageScalarWhereWithAggregatesInput = {
@@ -254,6 +312,8 @@ export type WhatsAppOutboundMessageScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"WhatsAppOutboundMessage"> | string
   messageId?: Prisma.StringWithAggregatesFilter<"WhatsAppOutboundMessage"> | string
   toPhone?: Prisma.StringWithAggregatesFilter<"WhatsAppOutboundMessage"> | string
+  voicePath?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppOutboundMessage"> | string | null
+  voiceSize?: Prisma.IntNullableWithAggregatesFilter<"WhatsAppOutboundMessage"> | number | null
   text?: Prisma.StringWithAggregatesFilter<"WhatsAppOutboundMessage"> | string
   replyToMessageId?: Prisma.StringNullableWithAggregatesFilter<"WhatsAppOutboundMessage"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"WhatsAppOutboundMessage"> | string
@@ -265,6 +325,8 @@ export type WhatsAppOutboundMessageCreateInput = {
   id?: string
   messageId: string
   toPhone: string
+  voicePath?: string | null
+  voiceSize?: number | null
   text: string
   replyToMessageId?: string | null
   status?: string
@@ -276,6 +338,8 @@ export type WhatsAppOutboundMessageUncheckedCreateInput = {
   id?: string
   messageId: string
   toPhone: string
+  voicePath?: string | null
+  voiceSize?: number | null
   text: string
   replyToMessageId?: string | null
   status?: string
@@ -287,6 +351,8 @@ export type WhatsAppOutboundMessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   toPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  voicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voiceSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -298,6 +364,8 @@ export type WhatsAppOutboundMessageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   toPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  voicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voiceSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -309,6 +377,8 @@ export type WhatsAppOutboundMessageCreateManyInput = {
   id?: string
   messageId: string
   toPhone: string
+  voicePath?: string | null
+  voiceSize?: number | null
   text: string
   replyToMessageId?: string | null
   status?: string
@@ -320,6 +390,8 @@ export type WhatsAppOutboundMessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   toPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  voicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voiceSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -331,6 +403,8 @@ export type WhatsAppOutboundMessageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   toPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  voicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voiceSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   text?: Prisma.StringFieldUpdateOperationsInput | string
   replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -342,6 +416,8 @@ export type WhatsAppOutboundMessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   toPhone?: Prisma.SortOrder
+  voicePath?: Prisma.SortOrder
+  voiceSize?: Prisma.SortOrder
   text?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -349,10 +425,16 @@ export type WhatsAppOutboundMessageCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
+export type WhatsAppOutboundMessageAvgOrderByAggregateInput = {
+  voiceSize?: Prisma.SortOrder
+}
+
 export type WhatsAppOutboundMessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   toPhone?: Prisma.SortOrder
+  voicePath?: Prisma.SortOrder
+  voiceSize?: Prisma.SortOrder
   text?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -364,11 +446,17 @@ export type WhatsAppOutboundMessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   toPhone?: Prisma.SortOrder
+  voicePath?: Prisma.SortOrder
+  voiceSize?: Prisma.SortOrder
   text?: Prisma.SortOrder
   replyToMessageId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type WhatsAppOutboundMessageSumOrderByAggregateInput = {
+  voiceSize?: Prisma.SortOrder
 }
 
 
@@ -377,6 +465,8 @@ export type WhatsAppOutboundMessageSelect<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   messageId?: boolean
   toPhone?: boolean
+  voicePath?: boolean
+  voiceSize?: boolean
   text?: boolean
   replyToMessageId?: boolean
   status?: boolean
@@ -388,6 +478,8 @@ export type WhatsAppOutboundMessageSelectCreateManyAndReturn<ExtArgs extends run
   id?: boolean
   messageId?: boolean
   toPhone?: boolean
+  voicePath?: boolean
+  voiceSize?: boolean
   text?: boolean
   replyToMessageId?: boolean
   status?: boolean
@@ -399,6 +491,8 @@ export type WhatsAppOutboundMessageSelectUpdateManyAndReturn<ExtArgs extends run
   id?: boolean
   messageId?: boolean
   toPhone?: boolean
+  voicePath?: boolean
+  voiceSize?: boolean
   text?: boolean
   replyToMessageId?: boolean
   status?: boolean
@@ -410,6 +504,8 @@ export type WhatsAppOutboundMessageSelectScalar = {
   id?: boolean
   messageId?: boolean
   toPhone?: boolean
+  voicePath?: boolean
+  voiceSize?: boolean
   text?: boolean
   replyToMessageId?: boolean
   status?: boolean
@@ -417,7 +513,7 @@ export type WhatsAppOutboundMessageSelectScalar = {
   createdAt?: boolean
 }
 
-export type WhatsAppOutboundMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "toPhone" | "text" | "replyToMessageId" | "status" | "sentAt" | "createdAt", ExtArgs["result"]["whatsAppOutboundMessage"]>
+export type WhatsAppOutboundMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "toPhone" | "voicePath" | "voiceSize" | "text" | "replyToMessageId" | "status" | "sentAt" | "createdAt", ExtArgs["result"]["whatsAppOutboundMessage"]>
 
 export type $WhatsAppOutboundMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WhatsAppOutboundMessage"
@@ -426,6 +522,8 @@ export type $WhatsAppOutboundMessagePayload<ExtArgs extends runtime.Types.Extens
     id: string
     messageId: string
     toPhone: string
+    voicePath: string | null
+    voiceSize: number | null
     text: string
     replyToMessageId: string | null
     status: string
@@ -857,6 +955,8 @@ export interface WhatsAppOutboundMessageFieldRefs {
   readonly id: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
   readonly messageId: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
   readonly toPhone: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
+  readonly voicePath: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
+  readonly voiceSize: Prisma.FieldRef<"WhatsAppOutboundMessage", 'Int'>
   readonly text: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
   readonly replyToMessageId: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>
   readonly status: Prisma.FieldRef<"WhatsAppOutboundMessage", 'String'>

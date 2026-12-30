@@ -25,7 +25,7 @@ import {
 import { NavLinkDashboard } from "./ui/nav-link-dashboard";
 import { authClient } from "@/lib/auth/auth-client";
 
-export function AppSidebarDashboard() {
+export function AppSidebarDashboard({unread}:{unread:number}) {
 
   const {data: session } = authClient.useSession()
   const user = session?.user.name
@@ -64,7 +64,7 @@ export function AppSidebarDashboard() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <NavLinkDashboard href="/dashboard/messages" icon={MessageCircle}>
-                  Messages WhatsApp
+                  <span className="flex items-center gap-1.5">WhatsApp{unread>0&&<span aria-label={unread+" messages non lus"} className="rounded-full bg-[#6f574e] px-2 py-0.5 font-sans text-xs font-semibold text-white">{unread}</span>}</span>
                 </NavLinkDashboard>
               </SidebarMenuItem>
               <SidebarMenuItem>

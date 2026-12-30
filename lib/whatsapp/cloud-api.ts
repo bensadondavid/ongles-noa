@@ -2,8 +2,8 @@ import {
   getWhatsAppConfig,
   getWhatsAppDateLocale,
   type WhatsAppTemplateLanguage,
-} from "@/lib/whatsapp/config";
-import { normalizePhoneNumber } from "@/lib/phone";
+} from "./config.ts";
+import { normalizePhoneNumber } from "../phone.ts";
 
 const TIME_ZONE = "Asia/Jerusalem";
 
@@ -67,7 +67,9 @@ async function readWhatsAppResponse(response: Response) {
 
   const messageId = result.messages?.[0]?.id;
   if (!messageId) {
-    throw new Error("WhatsApp Cloud API n'a retourné aucun identifiant de message");
+    throw new Error(
+      "WhatsApp Cloud API n'a retourné aucun identifiant de message",
+    );
   }
 
   return messageId;
@@ -168,6 +170,49 @@ export async function sendAppointmentReminder({
     },
   );
 
+  return {
+    id: await readWhatsAppResponse(response),
+    status: "accepted" as const,
+  };
+}
+
+export async function sendWhatsAppVoice({
+  phone,
+  voice,
+  replyToMessageId,
+}: Omit<WhatsAppTextInput, "text"> & { voice: File }) {
+  const config = getWhatsAppConfig();
+  const base = `https://graph.facebook.com/${config.apiVersion}/${config.phoneNumberId}`;
+  const headers = { Authorization: `Bearer ${config.accessToken}` };
+  const body = new FormData();
+  body.set("messaging_product", "whatsapp");
+  body.set("type", "audio/ogg");
+  body.set("file", voice, "voice.ogg");
+  const upload = await fetch(base + "/media", {
+    method: "POST",
+    headers,
+    body,
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!upload.ok) throw new Error("WhatsApp media upload failed");
+  const { id } = await upload.json();
+  if (typeof id !== "string" || !/^\d+$/.test(id))
+    throw new Error("Invalid WhatsApp media ID");
+  const response = await fetch(base + "/messages", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: normalizeWhatsAppPhoneNumber(phone),
+      ...(replyToMessageId
+        ? { context: { message_id: replyToMessageId } }
+        : {}),
+      type: "audio",
+      audio: { id, voice: true },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
   return {
     id: await readWhatsAppResponse(response),
     status: "accepted" as const,

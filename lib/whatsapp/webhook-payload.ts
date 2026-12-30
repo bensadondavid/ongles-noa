@@ -19,6 +19,7 @@ export function isWhatsAppEvent(event: unknown) {
 export type InboundMessage = {
   messageId: string;
   fromPhone: string;
+  replyToMessageId?: string;
   profileName?: string;
   type: string;
   text?: string;
@@ -103,7 +104,12 @@ export function extractInboundMessages(event: unknown): InboundMessage[] {
           typeof media.id === "string" && /^\d{1,64}$/.test(media.id)
             ? media.id
             : undefined;
+        const contextId = asRecord(message.context).id;
         messages.push({
+          ...(typeof contextId === "string" &&
+          WHATSAPP_MESSAGE_ID_PATTERN.test(contextId)
+            ? { replyToMessageId: contextId }
+            : {}),
           ...(isMedia
             ? {
                 mediaId,

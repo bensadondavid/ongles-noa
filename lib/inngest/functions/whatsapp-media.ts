@@ -1,5 +1,6 @@
 import { put, del } from "@vercel/blob";
 import { prisma } from "@/lib/data/prisma";
+import { preparePhoto } from "@/lib/whatsapp/photo";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import {
   privateBlobOptions,
@@ -47,10 +48,12 @@ async function storeMedia(id: string) {
   );
   if (info.file_size && Number(info.file_size) !== data.length)
     throw new Error("Incomplete media");
-  const blob = await put("whatsapp/" + id, data, {
+  const file =
+    message.type === "image" ? await preparePhoto(data, mime) : { data, mime };
+  const blob = await put("whatsapp/" + id, file.data, {
     access: "private",
     ...storage,
-    contentType: mime,
+    contentType: file.mime,
     addRandomSuffix: true,
   });
   // Another attempt may have won, or the admin may have deleted the conversation.
@@ -59,8 +62,9 @@ async function storeMedia(id: string) {
     data: {
       mediaStatus: "ready",
       mediaPath: blob.pathname,
-      mediaSize: data.length,
-      mediaMimeType: mime,
+      mediaStoredAt: new Date(),
+      mediaSize: file.data.length,
+      mediaMimeType: file.mime,
     },
   });
   if (!saved.count) await del(blob.pathname, storage);
@@ -94,7 +98,7 @@ export const downloadWhatsAppMedia = inngest.createFunction(
 export const recoverWhatsAppMedia = inngest.createFunction(
   {
     id: "recover-whatsapp-media",
-    triggers: { cron: "*/10 * * * *" },
+    triggers: { cron: "0 * * * *" },
   },
   async ({ step }) => {
     if (!whatsappStoreId()) return;
