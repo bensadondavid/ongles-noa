@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, Check, Clock3, Search, UserRound, UserRoundPlus } from "lucide-react";
+import { CalendarPlus, Check, Clock3, UserRound, UserRoundPlus } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { nextSlot, type Schedule } from "@/lib/booking/admin-schedule";
@@ -13,29 +13,29 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
-type User = { id: string; name: string; email: string; phone: string | null };
+import type { BookingClient } from "@/lib/booking/client-search";
+import { BookingClientSearch } from "./BookingClientSearch";
 type CatalogItem = { id: string; name: string; isActive:boolean; price: number };
 
-export function AdminAppointmentForm({ date, users, services, options, onCreated, initialUserId, initialTime, schedule, onClose, onConflict }: {
+export function AdminAppointmentForm({ date, services, options, onCreated, initialUser, initialTime, schedule, onClose, onConflict }: {
   date: string;
-  users: User[];
   services: CatalogItem[];
   options: CatalogItem[];
   onCreated: (createdDate: string) => void;
-  initialUserId?: string;
+  initialUser: BookingClient | null;
   initialTime: string;
   schedule: Schedule;
   onClose: () => void;
   onConflict: () => void;
 }) {
   const [customerKind, setCustomerKind] = useState<"registered" | "guest">("registered");
-  const [userId, setUserId] = useState(initialUserId ?? "");
+  const [selectedUser, setSelectedUser] = useState(initialUser);
+  const userId = selectedUser?.id ?? "";
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
   const [bookingDate, setBookingDate] = useState(date);
-  const [userQuery, setUserQuery] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState(users.find((user) => user.id === initialUserId)?.phone ?? "");
+  const [phone, setPhone] = useState(initialUser?.phone ?? "");
   const [phoneCountry, setPhoneCountry] = useState<"IL" | "FR">(phone.startsWith("+33") ? "FR" : "IL");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [optionIds, setOptionIds] = useState<string[]>([]);
@@ -48,10 +48,11 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
   const fits = schedule[selectedDate]?.slots.some(slot => slot.time === time && slot.capacity >= count);
   const next = !fits ? nextSlot(schedule, selectedDate || today, count) : undefined;
 
-  const selectedUser = users.find((user) => user.id === userId);
-  const filteredUsers = userQuery.trim()
-    ? users.filter((user) => `${user.name} ${user.email}`.toLocaleLowerCase("fr").includes(userQuery.trim().toLocaleLowerCase("fr"))).slice(0, 6)
-    : [];
+  function chooseClient(client: BookingClient | null) {
+    setSelectedUser(client);
+    setPhone(client?.phone ?? "");
+    setPhoneCountry(client?.phone?.startsWith("+33") ? "FR" : "IL");
+  }
   const selectedServices = services.filter((service) => serviceIds.includes(service.id));
   const selectedOptions = options.filter((option) => optionIds.includes(option.id));
   const total = [...selectedServices, ...selectedOptions].reduce((sum, item) => sum + item.price, 0);
@@ -107,18 +108,16 @@ export function AdminAppointmentForm({ date, users, services, options, onCreated
           <section className="space-y-4">
             <SectionTitle number="1" title="Cliente" />
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-background/30 p-1">
-              <button type="button" onClick={() => { setCustomerKind("registered"); setPhone(selectedUser?.phone ?? ""); }} aria-pressed={customerKind === "registered"} className={`flex items-center justify-center min-h-11 gap-1 rounded-lg px-1 py-2 text-sm sm:gap-2 font-semibold transition ${customerKind === "registered" ? "bg-white shadow-sm" : "hover:bg-white/60"}`}><UserRound className="hidden size-4 min-[400px]:block" /> Déjà inscrite</button>
+              <button type="button" onClick={() => { setCustomerKind("registered"); chooseClient(selectedUser); }} aria-pressed={customerKind === "registered"} className={`flex items-center justify-center min-h-11 gap-1 rounded-lg px-1 py-2 text-sm sm:gap-2 font-semibold transition ${customerKind === "registered" ? "bg-white shadow-sm" : "hover:bg-white/60"}`}><UserRound className="hidden size-4 min-[400px]:block" /> Déjà inscrite</button>
               <button type="button" onClick={() => { setCustomerKind("guest"); setPhone(""); }} aria-pressed={customerKind === "guest"} className={`flex items-center justify-center min-h-11 gap-1 rounded-lg px-1 py-2 text-sm sm:gap-2 font-semibold transition ${customerKind === "guest" ? "bg-white shadow-sm" : "hover:bg-white/60"}`}><UserRoundPlus className="hidden size-4 min-[400px]:block" /> Nouvelle cliente</button>
             </div>
             {customerKind === "registered" ? (
-              <div>
-                <Label htmlFor="booking-search" className="mb-2 text-current">Rechercher par nom ou e-mail</Label>
-                <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text" /><Input id="booking-search" value={userQuery} onChange={(e) => setUserQuery(e.target.value)} placeholder="Nom ou adresse e-mail" className="h-11 rounded-2xl border-[#cdbbb2] bg-white/80 pl-9 placeholder:text-text" /></div>
-                {selectedUser && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/20 px-3 py-2 text-sm"><span className="min-w-0 wrap-anywhere"><Check className="mr-1 inline size-4 text-current" />{selectedUser.name} · {selectedUser.email}</span><button type="button" onClick={() => { setUserId(""); setPhone(""); }} className="shrink-0 text-xs font-semibold underline">Changer</button></div>}
-                {userQuery.trim() && <div className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-border/60 bg-white p-1">
-                  {filteredUsers.length === 0 ? <p className="p-3 text-sm text-current">Aucune cliente trouvée.</p> : filteredUsers.map((user) => <button key={user.id} type="button" onClick={() => { setUserId(user.id); setPhone(user.phone ?? ""); setUserQuery(""); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-background/25"><span className="block font-semibold">{user.name}</span><span className="text-current">{user.email}</span></button>)}
-                </div>}
-              </div>
+              selectedUser ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/20 px-3 py-2 text-sm">
+                  <span className="min-w-0 wrap-anywhere"><Check className="mr-1 inline size-4" />{selectedUser.name} · {selectedUser.email}</span>
+                  <button type="button" onClick={() => chooseClient(null)} className="min-h-11 shrink-0 text-xs font-semibold underline">Changer</button>
+                </div>
+              ) : <BookingClientSearch onSelect={chooseClient} />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><Label htmlFor="booking-name" className="mb-2 text-current">Nom</Label><Input id="booking-name" required value={name} onChange={(e) => setName(e.target.value)} className="h-11 rounded-2xl border-[#cdbbb2] bg-white/80" /></div>

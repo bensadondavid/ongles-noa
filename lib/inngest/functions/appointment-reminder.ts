@@ -5,7 +5,7 @@ import {
   appointmentReminderRequestedEvent,
 } from "@/lib/inngest/events";
 import { areWhatsAppRemindersEnabled } from "@/lib/inngest/reminders";
-import { sendAppointmentReminder } from "@/lib/whatsapp/cloud-api";
+import { sendAppointmentReminder, WhatsAppRejected } from "@/lib/whatsapp/cloud-api";
 import {
   getAppointmentReminderAt,
   getTomorrowBounds,
@@ -163,6 +163,23 @@ export const appointmentReminderSender = inngest.createFunction(
         phone: appointment.customerPhone,
         startsAt: appointment.startsAt,
         locale: appointment.locale,
+      }).catch(async (error: unknown) => {
+        // Preserve Inngest retry behavior. A timeout alone does not prove rejection.
+        const at = new Date().toISOString();
+        await prisma.appointment.updateMany({
+          where: {
+            id: event.data.appointmentId,
+            startsAt: appointment.startsAt,
+            reminderSentAt: null,
+            status: "CONFIRMED",
+          },
+          data: {
+            reminderTracking: error instanceof WhatsAppRejected
+              ? { failedAt: at }
+              : { uncertainAt: at },
+          },
+        });
+        throw error;
       });
 
       return {
@@ -183,7 +200,10 @@ export const appointmentReminderSender = inngest.createFunction(
           startsAt: new Date(result.startsAt),
           reminderSentAt: null,
         },
-        data: { reminderSentAt: new Date() },
+        data: {
+          reminderSentAt: new Date(),
+          reminderTracking: { messageId: result.message.id },
+        },
       }),
     );
 

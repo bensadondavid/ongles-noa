@@ -100,6 +100,7 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }>) {
   const messages = await getMessages();
+  const sidebar = await getTranslations("sidebar");
   const { locale } = await params;
 
   return (
@@ -121,7 +122,10 @@ export default async function RootLayout({
             <AppSidebar />
 
             <SidebarInset>
-              <SidebarTrigger className="absolute top-4 left-4 z-20" />
+              <SidebarTrigger
+                aria-label={sidebar("menu")}
+                className="absolute start-2 top-2 z-20 size-11 rounded-full text-[#49352d] hover:bg-white/30 hover:text-[#49352d]"
+              />
 
               {children}
               <SiteFooter />

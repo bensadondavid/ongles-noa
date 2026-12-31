@@ -71,6 +71,7 @@ export type AppointmentCountAggregateOutputType = {
   customerPhone: number
   cancelledAt: number
   reminderSentAt: number
+  reminderTracking: number
   appointmentItem: number
   appointmentOption: number
   createdAt: number
@@ -126,6 +127,7 @@ export type AppointmentCountAggregateInputType = {
   customerPhone?: true
   cancelledAt?: true
   reminderSentAt?: true
+  reminderTracking?: true
   appointmentItem?: true
   appointmentOption?: true
   createdAt?: true
@@ -218,6 +220,7 @@ export type AppointmentGroupByOutputType = {
   customerPhone: string
   cancelledAt: Date | null
   reminderSentAt: Date | null
+  reminderTracking: runtime.JsonValue | null
   appointmentItem: runtime.JsonValue
   appointmentOption: runtime.JsonValue | null
   createdAt: Date
@@ -258,6 +261,7 @@ export type AppointmentWhereInput = {
   customerPhone?: Prisma.StringFilter<"Appointment"> | string
   cancelledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
+  reminderTracking?: Prisma.JsonNullableFilter<"Appointment">
   appointmentItem?: Prisma.JsonFilter<"Appointment">
   appointmentOption?: Prisma.JsonNullableFilter<"Appointment">
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
@@ -279,6 +283,7 @@ export type AppointmentOrderByWithRelationInput = {
   customerPhone?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderTracking?: Prisma.SortOrderInput | Prisma.SortOrder
   appointmentItem?: Prisma.SortOrder
   appointmentOption?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -303,6 +308,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   customerPhone?: Prisma.StringFilter<"Appointment"> | string
   cancelledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
+  reminderTracking?: Prisma.JsonNullableFilter<"Appointment">
   appointmentItem?: Prisma.JsonFilter<"Appointment">
   appointmentOption?: Prisma.JsonNullableFilter<"Appointment">
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
@@ -324,6 +330,7 @@ export type AppointmentOrderByWithAggregationInput = {
   customerPhone?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderTracking?: Prisma.SortOrderInput | Prisma.SortOrder
   appointmentItem?: Prisma.SortOrder
   appointmentOption?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -349,6 +356,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   customerPhone?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Appointment"> | Date | string | null
   reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Appointment"> | Date | string | null
+  reminderTracking?: Prisma.JsonNullableWithAggregatesFilter<"Appointment">
   appointmentItem?: Prisma.JsonWithAggregatesFilter<"Appointment">
   appointmentOption?: Prisma.JsonNullableWithAggregatesFilter<"Appointment">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
@@ -367,6 +375,7 @@ export type AppointmentCreateInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -388,6 +397,7 @@ export type AppointmentUncheckedCreateInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -407,6 +417,7 @@ export type AppointmentUpdateInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -428,6 +439,7 @@ export type AppointmentUncheckedUpdateInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -448,6 +460,7 @@ export type AppointmentCreateManyInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -466,6 +479,7 @@ export type AppointmentUpdateManyMutationInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -485,6 +499,7 @@ export type AppointmentUncheckedUpdateManyInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -514,6 +529,7 @@ export type AppointmentCountOrderByAggregateInput = {
   customerPhone?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   reminderSentAt?: Prisma.SortOrder
+  reminderTracking?: Prisma.SortOrder
   appointmentItem?: Prisma.SortOrder
   appointmentOption?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -637,6 +653,7 @@ export type AppointmentCreateWithoutUserInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -656,6 +673,7 @@ export type AppointmentUncheckedCreateWithoutUserInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -705,6 +723,7 @@ export type AppointmentScalarWhereInput = {
   customerPhone?: Prisma.StringFilter<"Appointment"> | string
   cancelledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   reminderSentAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
+  reminderTracking?: Prisma.JsonNullableFilter<"Appointment">
   appointmentItem?: Prisma.JsonFilter<"Appointment">
   appointmentOption?: Prisma.JsonNullableFilter<"Appointment">
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
@@ -723,6 +742,7 @@ export type AppointmentCreateWithoutAccountingInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -743,6 +763,7 @@ export type AppointmentUncheckedCreateWithoutAccountingInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -777,6 +798,7 @@ export type AppointmentUpdateWithoutAccountingInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -797,6 +819,7 @@ export type AppointmentUncheckedUpdateWithoutAccountingInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +838,7 @@ export type AppointmentCreateManyUserInput = {
   customerPhone: string
   cancelledAt?: Date | string | null
   reminderSentAt?: Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -833,6 +857,7 @@ export type AppointmentUpdateWithoutUserInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -852,6 +877,7 @@ export type AppointmentUncheckedUpdateWithoutUserInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -871,6 +897,7 @@ export type AppointmentUncheckedUpdateManyWithoutUserInput = {
   customerPhone?: Prisma.StringFieldUpdateOperationsInput | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderTracking?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   appointmentItem?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   appointmentOption?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -892,6 +919,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   customerPhone?: boolean
   cancelledAt?: boolean
   reminderSentAt?: boolean
+  reminderTracking?: boolean
   appointmentItem?: boolean
   appointmentOption?: boolean
   createdAt?: boolean
@@ -913,6 +941,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   customerPhone?: boolean
   cancelledAt?: boolean
   reminderSentAt?: boolean
+  reminderTracking?: boolean
   appointmentItem?: boolean
   appointmentOption?: boolean
   createdAt?: boolean
@@ -933,6 +962,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   customerPhone?: boolean
   cancelledAt?: boolean
   reminderSentAt?: boolean
+  reminderTracking?: boolean
   appointmentItem?: boolean
   appointmentOption?: boolean
   createdAt?: boolean
@@ -953,13 +983,14 @@ export type AppointmentSelectScalar = {
   customerPhone?: boolean
   cancelledAt?: boolean
   reminderSentAt?: boolean
+  reminderTracking?: boolean
   appointmentItem?: boolean
   appointmentOption?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "startsAt" | "endsAt" | "message" | "locale" | "status" | "customerName" | "customerEmail" | "customerPhone" | "cancelledAt" | "reminderSentAt" | "appointmentItem" | "appointmentOption" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "startsAt" | "endsAt" | "message" | "locale" | "status" | "customerName" | "customerEmail" | "customerPhone" | "cancelledAt" | "reminderSentAt" | "reminderTracking" | "appointmentItem" | "appointmentOption" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounting?: boolean | Prisma.Appointment$accountingArgs<ExtArgs>
   user?: boolean | Prisma.Appointment$userArgs<ExtArgs>
@@ -990,6 +1021,7 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     customerPhone: string
     cancelledAt: Date | null
     reminderSentAt: Date | null
+    reminderTracking: runtime.JsonValue | null
     appointmentItem: runtime.JsonValue
     appointmentOption: runtime.JsonValue | null
     createdAt: Date
@@ -1431,6 +1463,7 @@ export interface AppointmentFieldRefs {
   readonly customerPhone: Prisma.FieldRef<"Appointment", 'String'>
   readonly cancelledAt: Prisma.FieldRef<"Appointment", 'DateTime'>
   readonly reminderSentAt: Prisma.FieldRef<"Appointment", 'DateTime'>
+  readonly reminderTracking: Prisma.FieldRef<"Appointment", 'Json'>
   readonly appointmentItem: Prisma.FieldRef<"Appointment", 'Json'>
   readonly appointmentOption: Prisma.FieldRef<"Appointment", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Appointment", 'DateTime'>

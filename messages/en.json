@@ -21,7 +21,10 @@
     "manage": "View my requests"
   },
   "booking": {
-    "step": "Step {step} of 4",
+    "step1": "Services",
+    "step2": "Extras",
+    "step3": "Date & time",
+    "step4": "Review",
     "back": "Back",
     "next": "Next",
     "confirm": "Confirm",
@@ -184,6 +187,10 @@
     "phone": "Phone"
   },
   "sidebar": {
+    "menu": "Main menu",
+    "close": "Close menu",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
     "home": "Home",
     "infos": "My details",
     "rdv": "My appointments",
@@ -203,6 +210,7 @@
     "instagram": "Instagram"
   },
   "gallery": {
+    "error": "Unable to load photos. Please try again.",
     "title": "gallery",
     "subtitle": "photos",
     "empty": "No photos yet.",

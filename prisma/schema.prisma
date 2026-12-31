@@ -155,6 +155,8 @@ model Appointment {
 
   cancelledAt    DateTime?
   reminderSentAt DateTime?
+  // Current slot only. Store the accepted Meta ID or the latest failed/uncertain attempt.
+  reminderTracking Json?
 
   appointmentItem   Json
   appointmentOption Json?

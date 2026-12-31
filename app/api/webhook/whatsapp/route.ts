@@ -85,6 +85,15 @@ export async function POST(request: Request) {
     const failedAt = new Date();
     // Only the current provider ID can release a claim for manual retry.
     await prisma.$transaction([
+      // A delayed failure for an old slot must never affect its replacement.
+      prisma.appointment.updateMany({
+        where: {
+          OR: failedIds.map((id) => ({
+            reminderTracking: { path: ["messageId"], equals: id },
+          })),
+        },
+        data: { reminderTracking: { failedAt: failedAt.toISOString() } },
+      }),
       prisma.waitlistEntry.updateMany({
         where: { slotMessageId: { in: failedIds } },
         data: { slotFailedAt: failedAt, notifiedAt: null, slotClaimedAt: null, slotMessageId: null },

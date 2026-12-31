@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { bookingRoutes as routes } from "./BookingProgress";
 
 export function BookingChoice({
   name,
@@ -35,13 +36,6 @@ export function BookingChoice({
   );
 }
 
-const routes = [
-  "/prestations",
-  "/options",
-  "/reservation",
-  "/confirmation",
-] as const;
-
 type StepProps = {
   title: string;
   children: React.ReactNode;
@@ -62,22 +56,11 @@ export default function BookingStep(props: StepProps) {
     "flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#49352d] px-3 text-white transition-colors hover:bg-[#61483e] disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-xl px-3 pt-12 pb-8 font-bold text-[#49352d] sm:px-6">
+    <div className="mx-auto w-full min-w-0 max-w-xl px-3 pt-4 pb-8 font-bold text-[#49352d] sm:px-6">
       <header className="mb-5 text-center">
-        <p className="text-xs uppercase tracking-[0.15em]">
-          {t("step", { step })}
-        </p>
-        <h1 className="mt-2 font-third text-[clamp(2rem,10vw,3.5rem)] leading-tight font-normal text-white text-shadow-[0_3px_8px_rgba(60,35,25,0.35)] first-letter:uppercase">
+        <h1 className="font-third text-[clamp(2rem,10vw,3.5rem)] leading-tight font-normal text-white text-shadow-[0_3px_8px_rgba(60,35,25,0.35)] first-letter:uppercase">
           {title}
         </h1>
-        <div aria-hidden className="mx-auto mt-3 flex max-w-44 gap-1.5">
-          {[1, 2, 3, 4].map((n) => (
-            <span
-              key={n}
-              className={`h-1 flex-1 rounded-full ${n <= step ? "bg-[#60483d]" : "bg-white/50"}`}
-            />
-          ))}
-        </div>
       </header>
       {children}
       <div className="mt-3 flex gap-2 text-sm sm:text-base">

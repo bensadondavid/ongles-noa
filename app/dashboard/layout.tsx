@@ -4,12 +4,11 @@ import type { Metadata } from "next";
 import "../globals.css";
 import { Nixie_One } from "next/font/google";
 import { Toaster } from "sonner";
-import { AppSidebarDashboard } from "@/components/app-sidebar-dashboard";
 import {
-  SidebarProvider,
-  SidebarTrigger,
-  SidebarInset,
-} from "@/components/ui/sidebar";
+  AppSidebarDashboard,
+  DashboardMenuTrigger,
+} from "@/components/app-sidebar-dashboard";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
@@ -29,17 +28,19 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await verifAdmin();
-  const unread = await prisma.whatsAppInboundMessage.count({
-    where: { readAt: null },
-  });
+  const { user } = await verifAdmin();
+  // Match the inbox grouping without sending phone numbers to the browser.
+  const [{ unread }] = await prisma.$queryRaw<{ unread: number }[]>`
+    SELECT COUNT(DISTINCT "fromPhone")::int AS unread
+    FROM "WhatsAppInboundMessage" WHERE "readAt" IS NULL
+  `;
   return (
     <html lang="fr" className={`${nixieOne.variable} h-full antialiased`}>
       <body className="min-h-full bg-background font-primary text-white">
         <SidebarProvider className="min-h-0 h-screen">
-          <AppSidebarDashboard unread={unread} />
+          <AppSidebarDashboard name={user.name} unread={unread} />
           <SidebarInset className="min-w-0">
-            <SidebarTrigger className="absolute top-4 left-4 z-20" />
+            <DashboardMenuTrigger unread={unread} />
             {children}
           </SidebarInset>
         </SidebarProvider>

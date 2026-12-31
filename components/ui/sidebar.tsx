@@ -12,7 +12,6 @@ import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
@@ -22,7 +21,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { User } from "lucide-react"
+import { Menu } from "lucide-react"
 import { authClient } from "@/lib/auth/auth-client";
 import { LogOut, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -153,6 +152,7 @@ function SidebarProvider({
 
 function Sidebar({
   side = "left",
+  menuTitle = "Menu",
   variant = "sidebar",
   collapsible = "offcanvas",
   className,
@@ -160,6 +160,7 @@ function Sidebar({
   dir,
   ...props
 }: React.ComponentProps<"div"> & {
+  menuTitle?: string
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
@@ -189,6 +190,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
+          aria-describedby={undefined}
           className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {
@@ -198,8 +200,7 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{menuTitle}</SheetTitle>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -258,10 +259,11 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isMobile, openMobile, open } = useSidebar()
 
   return (
     <Button
+      aria-expanded={isMobile ? openMobile : open}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
@@ -273,7 +275,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <User className="size-10 rounded-full bg-white border border-text p-1 text-text" />
+      <Menu aria-hidden className="size-6" strokeWidth={1.6} />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
@@ -677,14 +679,24 @@ function SidebarMenuSubButton({
   )
 }
 
-export function SignOutButton() {
+export function SignOutButton({
+  label = "Sign Out",
+  className,
+  redirectTo = "/sign-in",
+}: {
+  label?: string;
+  className?: string;
+  redirectTo?: string;
+}) {
+  const { setOpenMobile } = useSidebar();
   const router = useRouter();
 
   const handleSignOut = async () => {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push("/sign-in"); // ou "/login", où tu veux
+          setOpenMobile(false);
+          router.push(redirectTo);
           router.refresh(); // force le re-render serveur pour purger le user
         },
       },
@@ -694,10 +706,10 @@ export function SignOutButton() {
   return (
   <SidebarMenuButton
     onClick={handleSignOut}
-    className="h-11 gap-3 rounded-full px-4 font-primary text-[15px] tracking-wide text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+    className={cn("h-11 gap-3 rounded-full px-4 font-primary text-[15px] tracking-wide text-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive", className)}
   >
     <LogOut className="size-4.5 opacity-70" />
-    <span>Sign Out</span>
+    <span>{label}</span>
   </SidebarMenuButton>
 );
 }

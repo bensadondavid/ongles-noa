@@ -167,3 +167,58 @@ and discard past exceptions. No new scheduled jobs or Blob storage are needed.
 
 See the [performance audit](docs/performance-audit-2026-12-31.md) and
 [waitlist template copy](docs/waitlist-templates.md).
+
+See the [site review](docs/site-review-2026-12-31.md) for security, route
+recovery, performance and resource usage findings.
+
+## Booking progress and activity
+
+The site layout keeps BookingProgress mounted across the four booking pages.
+It uses the localized path to highlight the current label and animates a thin
+line in the reading direction unless reduced motion is requested. Progress
+labels cannot bypass step validation.
+
+Apply migration `20261231220000_reminder_tracking` before deploying the
+regenerated Prisma client. It adds one nullable JSONB column without backfill.
+The reminder sender stores only the latest provider ID, rejection time or
+uncertain attempt time for the current slot. A successful retry replaces the
+previous error. Moving an appointment clears both tracking and sent time.
+A signed failure callback updates only a matching current message ID. A
+callback arriving before ID persistence cannot be correlated. No historical
+failures are inferred. The existing sender retry policy is unchanged.
+
+Open **Suivi & statistiques** at `/dashboard/activity` as an admin.
+Reminder weeks start on the selected Jerusalem date. Sent means accepted by
+Meta. The screen reads on navigation and does not poll. Attendance uses the
+last 30, 90 (default) or 365 calendar days including today. Repeat rate divides
+registered clients with at least two completed visits by registered clients
+with any completed visit in that window. Absence rate includes guests and
+uses no-shows plus completed visits as its denominator. Pending, cancelled
+and unfinished appointments are excluded.
+
+PostgreSQL size is the current database size, not plan usage. WhatsApp bytes
+sum recorded sizes for retained incoming files and outgoing voice notes.
+The progress bar uses internal retention thresholds, not provider quotas.
+Gallery photos and pending downloads are counts. No billing API is called.
+
+## Gallery and planning data
+
+The public gallery fetches six images per explicit request. The first page
+and API share a stable ordering. Next.js generates responsive versions for
+the public gallery host configured in lib/gallery.ts. Update that host when
+moving stores. Other hosts use their original URLs. No image is rewritten
+in Blob. The retry button reuses the current offset.
+
+Planning loads no client directory. An explicit WhatsApp clientId selects
+one CLIENT account. The registered-client picker waits 300 ms after typing,
+then requests up to six names, email addresses and phones through the
+admin-only POST /api/dashboard/client-search. Clearing the field, changing
+the query or switching to a guest cancels outstanding work. Booking creation
+still validates the selected account on the server.
+
+The dashboard menu counts distinct WhatsApp senders with unread messages,
+matching the inbox conversation list. The collapsed menu shows the same
+count. On devices receiving WhatsApp Web Push, the worker signals open
+dashboard windows to refresh, coalescing bursts and waiting for visibility.
+No additional polling is used. Without push the badge updates on subsequent
+dashboard refreshes.

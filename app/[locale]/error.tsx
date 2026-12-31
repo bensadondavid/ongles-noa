@@ -7,10 +7,10 @@ import { TriangleAlert } from "lucide-react";
 
 export default function Error({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   const t = useTranslations("error");
 
@@ -35,7 +35,7 @@ export default function Error({
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button
-            onClick={() => unstable_retry()}
+            onClick={() => retry()}
             className="rounded-full bg-[#7d6258] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#6b5148]"
           >
             {t("retry")}

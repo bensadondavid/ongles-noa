@@ -3,10 +3,10 @@
 import "./globals.css";
 
 export default function GlobalError({
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="fr">
@@ -19,7 +19,7 @@ export default function GlobalError({
             Quelque chose s&apos;est mal passé. Veuillez réessayer.
           </p>
           <button
-            onClick={() => unstable_retry()}
+            onClick={() => retry()}
             className="mt-6 rounded-full bg-[#7d6258] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#6b5148]"
           >
             Réessayer

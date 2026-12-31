@@ -1,29 +1,41 @@
-// components/nav-link.tsx
-'use client'
+"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
 import type { LucideIcon } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 
 export function NavLinkDashboard({
-  href, icon: Icon, children,
-}: { href: string; icon: LucideIcon; children: React.ReactNode }) {
+  href,
+  icon: Icon,
+  children,
+  unread,
+}: {
+  href: string;
+  icon: LucideIcon;
+  children: string;
+  unread: number;
+}) {
   const pathname = usePathname();
-  const isActive = pathname === href;
-  const { setOpenMobile } = useSidebar()
+  const { setOpenMobile } = useSidebar();
 
   return (
-    <SidebarMenuButton
-      asChild
-      isActive={isActive}
-      className="h-11 gap-3 rounded-full px-4 font-primary text-[15px] tracking-wide text-foreground/80 transition-colors hover:bg-white/40 hover:text-foreground data-[active=true]:bg-white/60 data-[active=true]:font-medium data-[active=true]:text-foreground"
+    <Link
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+      onClick={() => setOpenMobile(false)}
+      className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-[#604d44] transition-colors hover:bg-[#f3ebe5] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-[#eee2d9] aria-[current=page]:font-semibold aria-[current=page]:text-[#402d25]"
     >
-      <Link href={href} onClick={()=>{setOpenMobile(false)}
-      }>
-        <Icon className="size-4.5 opacity-70" />
-        <span>{children}</span>
-      </Link>
-    </SidebarMenuButton>
+      <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
+      {children}
+      {unread > 0 && (
+        <span className="ml-auto min-w-5 rounded-full bg-[#795849] px-1.5 text-center text-xs leading-5 font-medium tabular-nums text-white">
+          {unread}
+          <span className="sr-only">
+            {unread === 1 ? " conversation non lue" : " conversations non lues"}
+          </span>
+        </span>
+      )}
+    </Link>
   );
 }

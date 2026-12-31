@@ -1,27 +1,30 @@
-// components/nav-link.tsx
-'use client'
-import { usePathname, Link } from "@/i18n/navigation";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+"use client";
+
+import { Link, usePathname } from "@/i18n/navigation";
 import type { LucideIcon } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 
 export function NavLink({
-  href, icon: Icon, children,
-}: { href: string; icon: LucideIcon; children: React.ReactNode }) {
+  href,
+  icon: Icon,
+  children,
+}: {
+  href: string;
+  icon: LucideIcon;
+  children: string;
+}) {
   const pathname = usePathname();
-  const isActive = pathname === href;
-  const { setOpenMobile } = useSidebar()
+  const { setOpenMobile } = useSidebar();
 
   return (
-    <SidebarMenuButton
-      asChild
-      isActive={isActive}
-      className="h-11 gap-3 rounded-full px-4 font-primary text-[15px] tracking-wide text-foreground/80 transition-colors hover:bg-white/40 hover:text-foreground data-[active=true]:bg-white/60 data-[active=true]:font-medium data-[active=true]:text-foreground"
+    <Link
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+      onClick={() => setOpenMobile(false)}
+      className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] text-[#604d44] transition-colors hover:bg-[#f3ebe5] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-[#eee2d9] aria-[current=page]:font-semibold aria-[current=page]:text-[#402d25]"
     >
-      <Link href={href} onClick={()=>setOpenMobile(false)}>
-        <Icon className="size-4.5 opacity-70" />
-        <span>{children}</span>
-      </Link>
-    </SidebarMenuButton>
+      <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
+      {children}
+    </Link>
   );
 }

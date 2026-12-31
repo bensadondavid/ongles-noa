@@ -21,7 +21,10 @@
     "manage": "Voir mes demandes"
   },
   "booking": {
-    "step": "Étape {step} sur 4",
+    "step1": "Prestations",
+    "step2": "Options",
+    "step3": "Créneau",
+    "step4": "Validation",
     "back": "Retour",
     "next": "Suivant",
     "confirm": "Confirmer",
@@ -184,6 +187,10 @@
     "phone": "Téléphone"
   },
   "sidebar": {
+    "menu": "Menu principal",
+    "close": "Fermer le menu",
+    "signIn": "Connexion",
+    "signOut": "Déconnexion",
     "home": "Accueil",
     "infos": "Mes informations",
     "rdv": "Mes rendez-vous",
@@ -203,6 +210,7 @@
     "instagram": "Instagram"
   },
   "gallery": {
+    "error": "Chargement impossible. Réessayez.",
     "title": "galerie",
     "subtitle": "photos",
     "empty": "Aucune photo pour le moment.",

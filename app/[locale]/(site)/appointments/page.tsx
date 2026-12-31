@@ -16,6 +16,7 @@ export default async function Appointments() {
       },
       userId : session.user.id
     },
+    omit: { reminderTracking: true },
     orderBy:{
       startsAt: "asc"
     }

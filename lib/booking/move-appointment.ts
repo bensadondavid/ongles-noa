@@ -87,6 +87,7 @@ export async function handleMove(req: NextRequest, actor: Actor) {
             startsAt: start.toJSDate(),
             endsAt: end.toJSDate(),
             reminderSentAt: null,
+            reminderTracking: Prisma.DbNull,
           },
           select: {
             id: true,

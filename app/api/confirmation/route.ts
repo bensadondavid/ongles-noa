@@ -159,6 +159,7 @@ const startDateTime = DateTime.fromObject(
           throw new Error("SLOT_ALREADY_BOOKED");
         }
         return tx.appointment.create({
+          omit: { reminderTracking: true },
           data: {
             userId: user.id,
             appointmentItem: pricedPrestations,

@@ -23,7 +23,7 @@ import { AdminAppointmentForm } from "@/components/pages/AdminAppointmentForm";
 
 import { WaitlistToggle } from "@/app/dashboard/messages/waitlist-toggle";
 
-type AdminUser = { id: string; name: string; email: string; phone: string | null };
+import type { BookingClient } from "@/lib/booking/client-search";
 type CatalogItem = { id: string; name: string; isActive: boolean; price: number };
 
 type Rule = { id: string; date: string; startMin: number; endMin: number };
@@ -142,12 +142,11 @@ function AppointmentCard({
 }
 
 export default function DashboardAvailability({
-  users, services, options, bookingUserId,
+  client, services, options,
 }: {
-  users: AdminUser[];
+  client: BookingClient | null;
   services: CatalogItem[];
   options: CatalogItem[];
-  bookingUserId?: string;
 }) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
   const [month, setMonth] = useState(() => new Date(today + "T12:00:00"));
@@ -260,7 +259,6 @@ export default function DashboardAvailability({
   const isOpen = dayRules.length > 0;
   const day = schedule[selectedKey];
   const slots = day?.slots ?? [];
-  const client = users.find(user => user.id === bookingUserId);
   const timeline = [
     ...dayAppointments.map(appointment => ({ time: appointment.startTime, appointment })),
     ...slots.map(slot => ({ time: slot.time, slot })),
@@ -410,10 +408,10 @@ export default function DashboardAvailability({
             <AdminAppointmentForm
               date={selectedKey}
               initialTime={bookingTime}
-              users={users}
               services={services.filter(item => item.isActive)}
               options={options.filter(item => item.isActive)}
-              initialUserId={bookingUserId}
+              initialUser={client}
+              key={client?.id}
               schedule={loading || failed ? {} : schedule}
               onClose={() => setBookingTime("")}
               onConflict={() => setReloadIndex(index => index + 1)}

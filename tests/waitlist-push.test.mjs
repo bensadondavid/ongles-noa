@@ -49,3 +49,46 @@ test("waitlist pushes reuse a stable tag and open the requested day only", async
     assert.equal(opened, expected);
   }
 });
+
+test("WhatsApp pushes only notify dashboard windows without sharing message data", async () => {
+  let push, task;
+  const signals = [];
+  runInNewContext(
+    readFileSync(new URL("../public/push-sw.js", import.meta.url), "utf8"),
+    {
+      URL,
+      self: {
+        addEventListener: (name, fn) => {
+          if (name === "push") push = fn;
+        },
+        registration: { showNotification: async () => {} },
+      },
+      clients: {
+        matchAll: async () =>
+          ["/dashboard", "/dashboard/users", "/fr", "/dashboard-other"].map(
+            (path) => ({
+              url: "https://example.invalid" + path,
+              postMessage: (signal) => signals.push([path, signal]),
+            }),
+          ),
+      },
+    },
+  );
+  for (const url of [
+    "/dashboard",
+    "/dashboard/messages?waitlist=2027-01-10",
+    "/dashboard/messages",
+  ]) {
+    push({
+      data: { json: () => ({ url, body: "Private" }) },
+      waitUntil: (p) => {
+        task = p;
+      },
+    });
+    await task;
+  }
+  assert.deepEqual(signals, [
+    ["/dashboard", "whatsapp-inbox-changed"],
+    ["/dashboard/users", "whatsapp-inbox-changed"],
+  ]);
+});

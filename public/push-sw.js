@@ -16,15 +16,33 @@ self.addEventListener("push", (event) => {
     data = {};
   }
 
-  event.waitUntil(
-    self.registration.showNotification(data.title || "Noa Bensadon", {
+  const notification = self.registration.showNotification(
+    data.title || "Noa Bensadon",
+    {
       body: data.body || "Un nouveau rendez-vous a été réservé.",
       icon: "/logo-noa-fav.png",
       badge: "/logo-noa-fav.png",
       tag: data.tag,
       data: { url: dashboardTarget(data.url) },
-    }),
+    },
   );
+
+  if (data.url !== "/dashboard/messages") {
+    event.waitUntil(notification);
+    return;
+  }
+
+  // Send only an invalidation signal, never the contact name or message.
+  const notifyDashboard = clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((windows) => {
+      for (const client of windows) {
+        if (/^\/dashboard(?:\/|$)/.test(new URL(client.url).pathname)) {
+          client.postMessage("whatsapp-inbox-changed");
+        }
+      }
+    });
+  event.waitUntil(Promise.all([notification, notifyDashboard]));
 });
 
 self.addEventListener("notificationclick", (event) => {

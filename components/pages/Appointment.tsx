@@ -22,7 +22,7 @@ import { BookingOption, BookingPrestation } from "@/store/booking-store";
 import { AddToCalendar } from "../ui/add-to-calendar";
 
 
-export default function Appointment({ appointments }: { appointments: AppointmentType[];}) {
+export default function Appointment({ appointments }: { appointments: Omit<AppointmentType, "reminderTracking">[];}) {
   const locale=useLocale();
   const t = useTranslations("appointments");
   const tCalendar = useTranslations("addToCalendar");
