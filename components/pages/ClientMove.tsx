@@ -100,7 +100,7 @@ export function ClientMove({ id, startsAt, endsAt }: Props) {
       <button
         type="button"
         onClick={load}
-        className="mx-5 mb-4 flex min-h-11 items-center gap-2 rounded-full bg-[#6f574e] px-5 text-sm font-semibold text-white hover:bg-[#49352d]"
+        className="mx-auto mb-4 flex min-h-11 w-[90%] items-center justify-center gap-2 sm:mx-5 sm:w-auto rounded-full bg-[#6f574e] px-5 text-sm font-semibold text-white hover:bg-[#49352d]"
       >
         <CalendarClock size={16} />
         {t("open")}

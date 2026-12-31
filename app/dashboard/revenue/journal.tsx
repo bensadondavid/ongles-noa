@@ -160,7 +160,7 @@ export function Journal({
                 {e.missing && " · Tarif manquant"}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
               <strong>
                 {money.format(e.amountMinor / 100)}
                 {e.estimated && " estimés"}

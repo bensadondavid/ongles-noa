@@ -396,7 +396,11 @@ export function AccountingEditor(props: Props) {
         setError("");
       }}
     >
-      <DialogTrigger className={action}>{title}</DialogTrigger>
+      <DialogTrigger
+        className={booking ? `${action} max-sm:mx-auto max-sm:block max-sm:min-h-11 max-sm:w-[90%]` : action}
+      >
+        {title}
+      </DialogTrigger>
       <DialogContent className="w-[90vw] max-w-none max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto rounded-3xl bg-[#f8f3ef] p-5 font-sans text-[#49352d]">
         <div className="pr-6">
           <DialogTitle>{title}</DialogTitle>

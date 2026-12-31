@@ -119,7 +119,7 @@ function AppointmentCard({
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {appointment.status === "CONFIRMED" && Date.parse(appointment.startsAt) > currentTime.getTime() && (
-              <button type="button" onClick={onChange} className="min-h-11 rounded-xl bg-[#6f574e] px-3 text-white">Déplacer</button>
+              <button type="button" onClick={onChange} className="min-h-11 rounded-xl bg-[#6f574e] px-3 text-white max-sm:mx-auto max-sm:w-[90%] max-sm:rounded-full max-sm:font-bold">Déplacer</button>
             )}
           </div>
           {(displayStatus.key === "COMPLETED" || missed) && (
