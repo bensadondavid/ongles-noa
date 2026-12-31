@@ -40,6 +40,7 @@ export function AppointmentChange({
 }) {
   const [available, setAvailable] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
+  const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -90,6 +91,7 @@ export function AppointmentChange({
         body: JSON.stringify({
           id: source.id,
           originalStart: source.startsAt,
+          notify,
           date,
           time,
         }),
@@ -100,11 +102,26 @@ export function AppointmentChange({
         if (response.status === 409) onConflict();
         return;
       }
-      if (result.reminderFailed)
+      if (result.notification === "rejected")
         toast.warning(
-          "Rendez-vous déplacé. Rappel non programmé, contacte la cliente.",
+          "RDV déplacé. WhatsApp a refusé le message. Préviens la cliente.",
         );
-      else toast.success("Rendez-vous déplacé");
+      else if (result.notification === "uncertain")
+        toast.warning(
+          "RDV déplacé. Envoi WhatsApp incertain. Vérifie la conversation avant de renvoyer.",
+        );
+      else if (result.notification === "unlogged")
+        toast.warning(
+          "RDV déplacé. Message accepté par WhatsApp, mais absent de l’historique.",
+        );
+      else
+        toast.success(
+          result.notification === "accepted"
+            ? "RDV déplacé · Message accepté par WhatsApp"
+            : "RDV déplacé sans avis de déplacement.",
+        );
+      if (result.reminderFailed)
+        toast.warning("Le rappel habituel n’a pas pu être programmé.");
       onSaved(date);
     } catch {
       toast.error("Déplacement non confirmé. Vérifie le planning.");
@@ -120,7 +137,7 @@ export function AppointmentChange({
         if (!open && !saving) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#faf7f5] text-[#49352d]">
+      <DialogContent className="w-[90vw] max-w-none max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#faf7f5] text-[#49352d]">
         <DialogHeader>
           <DialogTitle>Déplacer le rendez-vous</DialogTitle>
           <DialogDescription className="text-[#6f574e]">
@@ -129,8 +146,8 @@ export function AppointmentChange({
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm">
-          Le créneau initial reste réservé jusqu’à la confirmation. Préviens la
-          cliente du changement.
+          Le créneau initial reste réservé jusqu’à la confirmation. La durée et
+          les prestations restent identiques.
         </p>
         {failed ? (
           <p role="alert">Disponibilités indisponibles. Rouvre la fenêtre.</p>
@@ -173,6 +190,19 @@ export function AppointmentChange({
                 </button>
               ))}
             </div>
+            <label className="flex min-h-12 items-center gap-3 rounded-xl bg-[#f1e7e2] p-3 text-sm font-semibold">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-[#6f574e]"
+                checked={notify}
+                disabled={saving}
+                onChange={(event) => setNotify(event.target.checked)}
+              />
+              <span>
+                Prévenir la cliente sur WhatsApp{" "}
+                <bdi dir="ltr">{source.customerPhone}</bdi>
+              </span>
+            </label>
             <button
               type="button"
               disabled={saving || !times.some((slot) => slot.time === time)}

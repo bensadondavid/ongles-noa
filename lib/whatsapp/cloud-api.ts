@@ -224,7 +224,7 @@ export async function sendWhatsAppVoice({
   };
 }
 
-export async function sendWaitlistTemplate(phone:string,locale:WhatsAppTemplateLanguage,name:string,parameters:string[]){
+export async function sendWhatsAppTemplate(phone:string,locale:WhatsAppTemplateLanguage,name:string,parameters:string[]){
   const config=getWhatsAppConfig();
   const response=await fetch(`https://graph.facebook.com/${config.apiVersion}/${config.phoneNumberId}/messages`,{
     method:"POST",headers:{Authorization:`Bearer ${config.accessToken}`,"Content-Type":"application/json"},

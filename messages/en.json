@@ -209,6 +209,21 @@
     "loadMore": "View more",
     "loading": "Loading..."
   },
+  "moveAppointment": {
+    "open": "Reschedule",
+    "title": "Reschedule my appointment",
+    "description": "Your current slot stays booked until you confirm. Services and duration stay the same.",
+    "deadline": "You can reschedule more than 48 hours before your appointment.",
+    "date": "New date",
+    "choose": "Choose a date",
+    "time": "Choose a time",
+    "confirm": "Confirm change",
+    "saved": "Appointment rescheduled.",
+    "empty": "No suitable times are available right now.",
+    "conflict": "Availability changed. Reopen the calendar.",
+    "error": "Change not confirmed. Check your appointments.",
+    "loading": "Loading…"
+  },
   "appointments": {
     "title": "My appointments",
     "date": "date",

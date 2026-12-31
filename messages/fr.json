@@ -209,6 +209,21 @@
     "loadMore": "Voir plus",
     "loading": "Chargement..."
   },
+  "moveAppointment": {
+    "open": "Déplacer",
+    "title": "Déplacer mon rendez-vous",
+    "description": "Ton créneau reste réservé jusqu’à la confirmation. Les prestations et la durée ne changent pas.",
+    "deadline": "Déplacement possible plus de 48 h avant le rendez-vous.",
+    "date": "Nouvelle date",
+    "choose": "Choisir une date",
+    "time": "Choisir une heure",
+    "confirm": "Confirmer le déplacement",
+    "saved": "Rendez-vous déplacé.",
+    "empty": "Aucun créneau compatible pour le moment.",
+    "conflict": "Les disponibilités ont changé. Rouvre le calendrier.",
+    "error": "Déplacement non confirmé. Vérifie tes rendez-vous.",
+    "loading": "Chargement…"
+  },
   "appointments": {
     "title": "Mes RDV",
     "date": "date",

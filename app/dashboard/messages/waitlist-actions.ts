@@ -8,7 +8,7 @@ import { claimWaitlistNotice, waitlistClaim } from "@/lib/booking/waitlist";
 import { clockLabel } from "@/lib/booking/waitlist-display";
 import { SLOT_MIN } from "@/lib/booking/admin-schedule";
 import {
-  sendWaitlistTemplate,
+  sendWhatsAppTemplate,
   sendWhatsAppText,
   WhatsAppRejected,
   normalizeWhatsAppPhoneNumber,
@@ -169,7 +169,7 @@ export async function prepareNotice(
     return conflict;
   try {
     const response = needsTemplate
-      ? await sendWaitlistTemplate(row.phone, row.locale, template!, parameters)
+      ? await sendWhatsAppTemplate(row.phone, row.locale, template!, parameters)
       : await sendWhatsAppText({ phone: row.phone, text });
     await prisma.$transaction([
       prisma.whatsAppOutboundMessage.create({

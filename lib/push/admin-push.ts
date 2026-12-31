@@ -110,3 +110,12 @@ export async function sendWaitlistPush(
 ) {
   await sendAdminPush(waitlistPush(id, date, minutes));
 }
+
+export async function sendMovedAppointmentPush(appointment:AppointmentPush,previous:Date){
+  await sendAdminPush({
+    title:"Rendez-vous déplacé",
+    body:`${appointment.customerName} · ${appointmentDate({...appointment,startsAt:previous})} → ${appointmentDate(appointment)}`,
+    tag:`appointment-moved-${appointment.id}`,
+    url:"/dashboard",
+  });
+}

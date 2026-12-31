@@ -25,7 +25,28 @@ future confirmed booking in a serializable transaction. The original ID,
 duration and payments are preserved. The server checks the original start
 time, opening hours and overlapping bookings again before committing.
 Reminders use the booking ID and start time. A late move can trigger the
-existing late reminder path. Tell the client about the change separately.
+existing late reminder path independently of the rescheduling notice.
+
+Admin moves default to notifying the appointment phone on WhatsApp. Uncheck
+the box to skip that notice for a single move. The utility template
+`appointment_rescheduled` uses the booking locale (fr, en, he) and two
+positional parameters, the previous and new Jerusalem times in
+`dd/MM/yyyy · HH:mm` format. All three translations were submitted for Meta
+review. The sender uses the existing Cloud API credentials. A rejected or
+uncertain send is reported without retrying or rolling back the booking.
+An accepted message is recorded in the inbox. Acceptance does not prove delivery.
+
+Clients can reschedule their own confirmed appointments from My appointments
+more than 48 hours before the original start. The new date must be a future
+day through the end of next month, excluding Saturdays. The authenticated
+availability endpoint returns only compatible dates and times. The server
+rechecks ownership, notice period, duration, original start and availability
+in the move transaction. Client moves notify subscribed admins by Web Push.
+They do not send the admin rescheduling template.
+
+The self-service booking limit counts five pending or confirmed appointments
+whose end time has not passed, across all months. Cancelled visits do not
+count. A move keeps the same record and does not use an additional place.
 
 ## WhatsApp waitlist
 

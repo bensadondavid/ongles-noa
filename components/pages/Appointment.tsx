@@ -1,7 +1,8 @@
 "use client";
 
 import type { Appointment as AppointmentType } from "@/lib/data/prisma/client";
-import { useTranslations } from "next-intl";
+import { ClientMove } from "./ClientMove";
+import { useTranslations,useLocale } from "next-intl";
 import { Separator } from "../ui/separator";
 import { Trash } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ import { AddToCalendar } from "../ui/add-to-calendar";
 
 
 export default function Appointment({ appointments }: { appointments: AppointmentType[];}) {
+  const locale=useLocale();
   const t = useTranslations("appointments");
   const tCalendar = useTranslations("addToCalendar");
   const router = useRouter();
@@ -65,20 +67,20 @@ export default function Appointment({ appointments }: { appointments: Appointmen
               key={a.id}
               className="w-full overflow-hidden rounded-3xl border border-[#cdbbb2]/50 bg-[#f1e7e2]/85 shadow-[0_18px_45px_rgba(90,65,55,0.12)] backdrop-blur-md"
             >
-              <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-[#8b7065]">
                     {t("date")}
                   </p>
 
                   <p className="mt-1 text-xl font-semibold text-[#4f3b34]">
-                    {a.startsAt.toLocaleDateString("fr-FR")}
+                    {a.startsAt.toLocaleDateString(locale,{timeZone:"Asia/Jerusalem"})}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <p className="rounded-full border border-[#b89f93]/40 bg-[#dfcec6]/70 px-3 py-1 text-sm font-medium text-[#6f574e]">
-                    {a.startsAt.toLocaleTimeString("fr-FR", {
+                    {a.startsAt.toLocaleTimeString(locale, {timeZone:"Asia/Jerusalem",hourCycle:"h23",
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
@@ -135,6 +137,7 @@ export default function Appointment({ appointments }: { appointments: Appointmen
                 </div>
               </div>
 
+              {a.status==="CONFIRMED" && <ClientMove key={a.startsAt.toISOString()} id={a.id} startsAt={a.startsAt} endsAt={a.endsAt}/>}
               <Separator className="bg-[#cdbbb2]/50" />
 
               <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">

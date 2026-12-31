@@ -397,7 +397,7 @@ export function AccountingEditor(props: Props) {
       }}
     >
       <DialogTrigger className={action}>{title}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto rounded-3xl bg-[#f8f3ef] p-5 font-sans text-[#49352d]">
+      <DialogContent className="w-[90vw] max-w-none max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto rounded-3xl bg-[#f8f3ef] p-5 font-sans text-[#49352d]">
         <div className="pr-6">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="mt-2 text-[#674c41] wrap-anywhere">
