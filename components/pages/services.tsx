@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Edit3, Sparkles } from "lucide-react";
+import { DashboardPage } from "./DashboardPage";
+import { Edit3 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -49,55 +50,43 @@ function ServiceList({
   onEdit,
 }: ServiceListProps) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl bg-border p-4 text-white shadow-sm sm:rounded-3xl sm:p-5">
-      <div className="mb-4 min-w-0">
+    <section className="min-w-0">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-sm text-white/65">{description}</p>
-      </div>
-
-      {items.length === 0 ? (
-        <p className="rounded-xl bg-white/10 px-3 py-5 text-center text-sm text-white/60">
-          Aucun élément.
-        </p>
+        <span className="text-xs font-medium text-[#74594d]">
+          {description}
+        </span>
+      </header>
+      {!items.length ? (
+        <p className="rounded-2xl bg-white p-5 text-sm">Aucun élément.</p>
       ) : (
-        <ul className="flex min-w-0 flex-col gap-2">
+        <ul className="divide-y divide-[#eee6e0] rounded-2xl bg-white px-3 sm:px-5">
           {items.map((item) => (
-            <li
-              key={item.id}
-              className={`flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-3 sm:gap-4 sm:px-4 ${
-                item.isActive ? "bg-white/10" : "bg-black/10 text-white/55"
-              }`}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <p className="min-w-0 break-words text-sm font-medium leading-snug sm:text-base">
-                    {item.name}
-                  </p>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                      item.isActive
-                        ? "bg-emerald-500/20 text-emerald-200"
-                        : "bg-white/10 text-white/55"
-                    }`}
-                  >
-                    {item.isActive ? "Actif" : "Inactif"}
-                  </span>
-                </div>
-                <p className="mt-0.5 whitespace-nowrap text-sm text-white/65">
-                  {item.price} ₪
-                </p>
-              </div>
-
-              <Button
+            <li key={item.id}>
+              <button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="shrink-0 text-white hover:bg-white/15 hover:text-white"
                 onClick={() => onEdit({ ...item, kind })}
-                aria-label={`Modifier ${item.name}`}
+                className="group flex w-full items-center gap-3 py-4 text-left"
               >
-                <Edit3 className="size-4" />
-              </Button>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold wrap-anywhere">
+                    {item.name}
+                  </span>
+                  <span
+                    className={`mt-1 flex items-center gap-1.5 text-xs ${item.isActive ? "text-emerald-800" : "text-stone-600"}`}
+                  >
+                    <span className="size-1.5 rounded-full bg-current" />
+                    {item.isActive ? "Visible" : "Masqué"}
+                  </span>
+                </span>
+                <span className="text-sm font-semibold tabular-nums">
+                  {item.price} ₪
+                </span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f8f3ef] text-[#604439] group-hover:bg-[#ede1d7]">
+                  <span className="sr-only">Modifier {item.name}</span>
+                  <Edit3 size={16} />
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -185,20 +174,11 @@ export default function Services({ services, options }: ServicesProps) {
   const activeOptionCount = optionItems.filter((item) => item.isActive).length;
 
   return (
-    <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5 overflow-x-hidden px-3 pb-8 pt-16 sm:gap-6 sm:px-6 sm:pb-10">
-      <header className="flex min-w-0 items-center gap-3 text-white">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-border">
-          <Sparkles className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold">Services</h1>
-          <p className="text-sm leading-snug text-white/70">
-            Modifiez les tarifs et la disponibilité.
-          </p>
-        </div>
-      </header>
-
-      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+    <DashboardPage
+      title="Services"
+      description="Sélectionne une ligne pour modifier le prix ou la visibilité sur le site."
+    >
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 md:gap-5">
         <ServiceList
           title="Prestations"
           description={`${activeServiceCount} active${activeServiceCount > 1 ? "s" : ""} sur ${serviceItems.length}`}
@@ -221,7 +201,7 @@ export default function Services({ services, options }: ServicesProps) {
           if (!open) closeEditor();
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:p-6">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-[#faf7f4] p-5 font-sans text-[#392c27] sm:p-6">
           <form onSubmit={handleSubmit} className="grid min-w-0 gap-5">
             <DialogHeader>
               <DialogTitle>
@@ -230,7 +210,7 @@ export default function Services({ services, options }: ServicesProps) {
                   ? "la prestation"
                   : "l’option"}
               </DialogTitle>
-              <DialogDescription className="break-words">
+              <DialogDescription className="wrap-anywhere text-[#74594d]">
                 {selectedItem?.name}
               </DialogDescription>
             </DialogHeader>
@@ -240,7 +220,7 @@ export default function Services({ services, options }: ServicesProps) {
                 <Label htmlFor="service-price">Prix en shekels</Label>
                 <Input
                   id="service-price"
-                  className="min-w-0"
+                  className="min-h-12 min-w-0 rounded-xl border-[#dfd4cc] bg-white"
                   type="number"
                   inputMode="numeric"
                   min={0}
@@ -252,15 +232,16 @@ export default function Services({ services, options }: ServicesProps) {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-xl bg-white px-3 py-3">
                 <div className="min-w-0">
                   <Label htmlFor="service-active">Visible sur le site</Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-[#74594d]">
                     Les éléments inactifs ne sont pas proposés aux clientes.
                   </p>
                 </div>
                 <Switch
                   id="service-active"
+                  className="data-[state=checked]:bg-[#604439] data-[state=unchecked]:bg-stone-300 [&_span]:bg-white"
                   checked={isActive}
                   onCheckedChange={setIsActive}
                   disabled={saving}
@@ -274,7 +255,7 @@ export default function Services({ services, options }: ServicesProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full sm:w-auto"
+                  className="min-h-11 w-full rounded-xl border-[#dfd4cc] bg-white sm:w-auto"
                   disabled={saving}
                 >
                   Annuler
@@ -282,7 +263,7 @@ export default function Services({ services, options }: ServicesProps) {
               </DialogClose>
               <Button
                 type="submit"
-                className="w-full sm:w-auto"
+                className="min-h-11 w-full rounded-xl bg-[#604439] text-white hover:bg-[#49352d] sm:w-auto"
                 disabled={saving}
               >
                 {saving ? "Enregistrement…" : "Enregistrer"}
@@ -291,6 +272,6 @@ export default function Services({ services, options }: ServicesProps) {
           </form>
         </DialogContent>
       </Dialog>
-    </main>
+    </DashboardPage>
   );
 }

@@ -1,16 +1,9 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  CalculatorIcon,
-  Check,
-  Minus,
-  Plus,
-  ReceiptText,
-  RotateCcw,
-} from "lucide-react";
+import { ChevronDown, Check, Minus, Plus, RotateCcw } from "lucide-react";
 
+import { DashboardPage } from "./DashboardPage";
 import { Button } from "@/components/ui/button";
 
 type CatalogItem = {
@@ -46,25 +39,25 @@ function SelectableItem({ item, selected, onToggle }: SelectableItemProps) {
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`group flex min-h-16 w-full items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors sm:px-4 ${
+      className={`group flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors sm:px-4 ${
         selected
-          ? "border-white/45 bg-white/20"
-          : "border-white/10 bg-white/7 hover:bg-white/12"
+          ? "border-[#b59b8a] bg-[#f4ebe4]"
+          : "border-transparent bg-white hover:bg-[#faf5f1]"
       }`}
     >
       <span
         className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
           selected
-            ? "border-white bg-white text-border"
-            : "border-white/35 text-transparent group-hover:border-white/60"
+            ? "border-[#604439] bg-[#604439] text-white"
+            : "border-[#cdbdb1] text-transparent group-hover:border-[#604439]"
         }`}
       >
         <Check className="size-3.5" strokeWidth={3} />
       </span>
-      <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-white">
+      <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug wrap-anywhere">
         {item.name}
       </span>
-      <span className="shrink-0 text-sm font-semibold text-white/75">
+      <span className="shrink-0 text-sm font-semibold tabular-nums">
         {formatPrice(item.price)}
       </span>
     </button>
@@ -85,38 +78,38 @@ function OptionItem({
 }: OptionItemProps) {
   return (
     <div
-      className={`rounded-2xl border transition-colors ${
+      className={`rounded-xl border transition-colors ${
         selected
-          ? "border-white/45 bg-white/20"
-          : "border-white/10 bg-white/7 hover:bg-white/12"
+          ? "border-[#b59b8a] bg-[#f4ebe4]"
+          : "border-transparent bg-white hover:bg-[#faf5f1]"
       }`}
     >
       <button
         type="button"
         aria-pressed={selected}
         onClick={onToggle}
-        className="group flex min-h-16 w-full items-center gap-3 px-3 py-3 text-left sm:px-4"
+        className="group flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left sm:px-4"
       >
         <span
           className={`flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
             selected
-              ? "border-white bg-white text-border"
-              : "border-white/35 text-transparent group-hover:border-white/60"
+              ? "border-[#604439] bg-[#604439] text-white"
+              : "border-[#cdbdb1] text-transparent group-hover:border-[#604439]"
           }`}
         >
           <Check className="size-3.5" strokeWidth={3} />
         </span>
-        <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-white">
+        <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug wrap-anywhere">
           {item.name}
         </span>
-        <span className="shrink-0 text-sm font-semibold text-white/75">
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
           {formatPrice(item.price)}
         </span>
       </button>
 
       {selected && (
-        <div className="flex items-center justify-between border-t border-white/10 px-3 py-2.5 sm:px-4">
-          <span className="text-xs text-white/65">Quantité</span>
+        <div className="flex items-center justify-between border-t border-[#e8dcd3] px-3 py-2.5 sm:px-4">
+          <span className="text-xs text-[#74594d]">Quantité</span>
           <div
             className="flex items-center gap-1"
             role="group"
@@ -126,21 +119,21 @@ function OptionItem({
               type="button"
               variant="ghost"
               size="icon-xs"
-              className="rounded-full text-white hover:bg-white/15 hover:text-white"
+              className="size-11 rounded-full bg-white text-[#604439] hover:bg-[#ede0d6]"
               onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
               disabled={quantity === 1}
               aria-label={`Diminuer la quantité de ${item.name}`}
             >
               <Minus />
             </Button>
-            <span className="w-7 text-center text-sm font-semibold text-white">
+            <span className="w-7 text-center text-sm font-semibold">
               {quantity}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
-              className="rounded-full text-white hover:bg-white/15 hover:text-white"
+              className="size-11 rounded-full bg-white text-[#604439] hover:bg-[#ede0d6]"
               onClick={() => onQuantityChange(Math.min(10, quantity + 1))}
               disabled={quantity === 10}
               aria-label={`Augmenter la quantité de ${item.name}`}
@@ -225,30 +218,16 @@ export default function Calculator({ services, options }: CalculatorProps) {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-3 pb-8 pt-16 sm:gap-6 sm:px-6 sm:pb-10">
-      <header className="flex min-w-0 items-center gap-3 text-white">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-border">
-          <CalculatorIcon className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold">Calculateur</h1>
-          <p className="text-sm leading-snug text-white/70">
-            Composez une prestation et obtenez son tarif instantanément.
-          </p>
-        </div>
-      </header>
-
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.55fr)] lg:items-start">
-        <div className="grid min-w-0 gap-5 md:grid-cols-2">
-          <section className="min-w-0 rounded-3xl bg-border p-4 shadow-sm sm:p-5">
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold text-white">Prestations</h2>
-              <p className="text-sm text-white/60">
-                Sélectionnez une ou plusieurs prestations.
-              </p>
-            </div>
+    <DashboardPage
+      title="Calculateur"
+      description="Choisis les prestations et ajuste la quantité des options."
+    >
+      <div className="flex min-w-0 flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+          <section className="min-w-0">
+            <h2 className="mb-3 text-lg font-semibold">Prestations</h2>
             {services.length > 0 ? (
-              <div className="flex flex-col gap-2">
+              <div className="space-y-1 rounded-2xl bg-white p-1">
                 {services.map((item) => (
                   <SelectableItem
                     key={item.id}
@@ -259,21 +238,16 @@ export default function Calculator({ services, options }: CalculatorProps) {
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl bg-white/8 p-5 text-center text-sm text-white/60">
+              <p className="rounded-2xl bg-white p-5 text-center text-sm text-[#74594d]">
                 Aucune prestation active.
               </p>
             )}
           </section>
 
-          <section className="min-w-0 rounded-3xl bg-border p-4 shadow-sm sm:p-5">
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold text-white">Options</h2>
-              <p className="text-sm text-white/60">
-                Ajustez la quantité si nécessaire.
-              </p>
-            </div>
+          <section className="min-w-0">
+            <h2 className="mb-3 text-lg font-semibold">Options</h2>
             {options.length > 0 ? (
-              <div className="flex flex-col gap-2">
+              <div className="space-y-1 rounded-2xl bg-white p-1">
                 {options.map((item) => (
                   <OptionItem
                     key={item.id}
@@ -288,112 +262,85 @@ export default function Calculator({ services, options }: CalculatorProps) {
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl bg-white/8 p-5 text-center text-sm text-white/60">
+              <p className="rounded-2xl bg-white p-5 text-center text-sm text-[#74594d]">
                 Aucune option active.
               </p>
             )}
           </section>
         </div>
 
-        <aside className="min-w-0 rounded-3xl bg-white p-5 text-text shadow-sm sm:p-6 lg:sticky lg:top-6">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <ReceiptText className="size-5 shrink-0" />
-              <h2 className="text-lg font-semibold">Récapitulatif</h2>
+        <aside className="sticky bottom-2 z-10 w-full min-w-0 self-start rounded-2xl bg-[#604439] text-white shadow-lg xl:top-4 xl:bottom-auto">
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div className="min-w-0">
+              <h2 className="text-sm text-[#f4e6dc]">Total</h2>
+              <output
+                aria-live="polite"
+                className="block text-2xl font-semibold tabular-nums wrap-anywhere"
+              >
+                {formatPrice(summary.total)}
+              </output>
             </div>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="text-text hover:text-text"
-              onClick={reset}
               disabled={!hasSelection}
+              onClick={reset}
+              className="min-h-11 rounded-xl bg-white/10 hover:bg-white/20 hover:text-white"
             >
               <RotateCcw />
               Effacer
             </Button>
           </div>
-
-          {!hasSelection ? (
-            <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-border/50 px-4 text-center">
-              <CalculatorIcon className="mb-3 size-7 text-text/45" />
-              <p className="text-sm font-medium">Aucun élément sélectionné</p>
-              <p className="mt-1 text-xs text-text/65">
-                Le détail du tarif apparaîtra ici.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {summary.serviceLines.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text/60">
-                    Prestations
-                  </h3>
-                  <ul className="space-y-2">
-                    {summary.serviceLines.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-start justify-between gap-3 text-sm"
-                      >
-                        <span className="min-w-0 break-words">{item.name}</span>
-                        <span className="shrink-0 font-medium">
-                          {formatPrice(item.total)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {summary.optionLines.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text/60">
-                    Options
-                  </h3>
-                  <ul className="space-y-2">
-                    {summary.optionLines.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-start justify-between gap-3 text-sm"
-                      >
-                        <span className="min-w-0 break-words">
-                          {item.name}
-                          {item.quantity > 1 && (
-                            <span className="ml-1 text-text/60">
-                              × {item.quantity}
-                            </span>
-                          )}
-                        </span>
-                        <span className="shrink-0 font-medium">
-                          {formatPrice(item.total)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="space-y-2 border-t border-border/30 pt-4 text-sm">
-                <div className="flex justify-between gap-3 text-text/70">
-                  <span>Prestations</span>
-                  <span>{formatPrice(summary.servicesTotal)}</span>
-                </div>
-                <div className="flex justify-between gap-3 text-text/70">
-                  <span>Options</span>
-                  <span>{formatPrice(summary.optionsTotal)}</span>
-                </div>
+          {hasSelection && (
+            <details className="group border-t border-white/20">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                Détail du tarif
+                <ChevronDown className="size-4 group-open:rotate-180" />
+              </summary>
+              <div className="max-h-[40dvh] space-y-4 overflow-y-auto overscroll-contain rounded-b-2xl bg-white p-4 text-sm text-[#392c27]">
+                {[
+                  {
+                    title: "Prestations",
+                    lines: summary.serviceLines,
+                    subtotal: summary.servicesTotal,
+                  },
+                  {
+                    title: "Options",
+                    lines: summary.optionLines,
+                    subtotal: summary.optionsTotal,
+                  },
+                ].map(
+                  ({ title, lines, subtotal }) =>
+                    lines.length > 0 && (
+                      <section key={title}>
+                        <h3 className="mb-2 flex justify-between gap-2 font-semibold">
+                          <span>{title}</span>
+                          <span>{formatPrice(subtotal)}</span>
+                        </h3>
+                        <ul className="space-y-2 text-[#74594d]">
+                          {lines.map((item) => (
+                            <li
+                              key={item.id}
+                              className="flex justify-between gap-2"
+                            >
+                              <span className="min-w-0 wrap-anywhere">
+                                {item.name}
+                                {item.quantity > 1 && " × " + item.quantity}
+                              </span>
+                              <span className="shrink-0 tabular-nums">
+                                {formatPrice(item.total)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ),
+                )}
               </div>
-            </div>
+            </details>
           )}
-
-          <div className="mt-5 flex items-end justify-between gap-4 rounded-2xl bg-border px-4 py-4 text-white">
-            <span className="text-sm font-medium">Total</span>
-            <output className="text-2xl font-semibold" aria-live="polite">
-              {formatPrice(summary.total)}
-            </output>
-          </div>
         </aside>
       </div>
-    </main>
+    </DashboardPage>
   );
 }

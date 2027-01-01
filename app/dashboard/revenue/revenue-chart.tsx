@@ -19,7 +19,7 @@ export function RevenueChart({
   annual: boolean;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [cash, setCash] = useState(false);
+  const [cash, setCash] = useState(true);
   const series = cash
     ? periods.map((p) => ({ ...p, completed: p.received, planned: 0 }))
     : periods;
@@ -55,7 +55,7 @@ export function RevenueChart({
         )}
       </p>
       <div className="mt-5 overflow-x-auto p-1 pb-2">
-        <div className="flex min-w-max items-end gap-2 border-b border-[#B9A99D] pb-2">
+        <div className="flex min-w-max items-end gap-1 border-b border-[#B9A99D] pb-2">
           {series.map((period, index) => {
             const total = period.completed + period.planned;
             const description = cash
@@ -68,10 +68,10 @@ export function RevenueChart({
                 aria-pressed={index === selected}
                 onClick={() => setSelected(index)}
                 aria-label={description}
-                className={`flex cursor-pointer flex-col items-center gap-2 rounded-sm aria-pressed:bg-[#E9E0D9] aria-pressed:ring-2 aria-pressed:ring-[#63473F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#63473F] ${annual ? "w-14 sm:w-16" : "w-9"}`}
+                className={`flex cursor-pointer flex-col items-center gap-2 rounded-sm aria-pressed:bg-[#E9E0D9] aria-pressed:ring-2 aria-pressed:ring-[#63473F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#63473F] ${annual ? "w-10 sm:w-14" : "w-6"}`}
                 title={description}
               >
-                <div className="flex h-36 w-full flex-col justify-end overflow-hidden rounded-t-sm bg-[#E9E0D9]">
+                <div className="flex h-28 w-full flex-col justify-end overflow-hidden rounded-t-sm bg-[#f1e8e1]">
                   {total > 0 && (
                     <div
                       className="flex min-h-1 w-full flex-col justify-end"

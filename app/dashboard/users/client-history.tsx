@@ -1,3 +1,4 @@
+import { VisitStatus } from "./visit-status";
 import { itemNames } from "@/lib/booking/appointment-pricing";
 import { prisma } from "@/lib/data/prisma";
 import { summarizeVisits } from "@/lib/booking/client-history";
@@ -36,7 +37,7 @@ export async function ClientHistory({
   });
   const summary = summarizeVisits(visits, now);
   return (
-    <div className="mt-4 space-y-4 border-t border-white/20 pt-4">
+    <div className="mt-4 space-y-4 border-t border-[#eee6e0] pt-4">
       <div className="rounded-xl bg-[#faf7f5] p-4 text-[#49352d]">
         <p className="text-sm">Prochain rendez-vous confirmé</p>
         <p className="font-semibold">
@@ -51,7 +52,7 @@ export async function ClientHistory({
           ].map(([title, value]) => (
             <div key={title}>
               <dt>{title}</dt>
-              <dd className="font-semibold">{value}</dd>
+              <dd className="text-base font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
@@ -66,7 +67,7 @@ export async function ClientHistory({
         </p>
       </div>
       <h3 className="font-semibold">Tous les rendez-vous ({visits.length})</h3>
-      <ul className="divide-y divide-white/20">
+      <ul className="divide-y divide-[#eee6e0]">
         {visits.map((visit) => {
           const status = getAppointmentDisplayStatus(
             visit.status,
@@ -81,11 +82,7 @@ export async function ClientHistory({
             <li key={visit.id} className="space-y-1 py-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong>{date.format(visit.startsAt)}</strong>
-                <span
-                  className={`rounded-full border px-2 py-1 text-xs ${status.color}`}
-                >
-                  {status.label}
-                </span>
+                <VisitStatus status={status} />
               </div>
               <p dir="auto">
                 {names.join(" · ") || "Prestation non renseignée"}

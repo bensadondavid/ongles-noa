@@ -124,7 +124,7 @@ export default async function RootLayout({
             <SidebarInset>
               <SidebarTrigger
                 aria-label={sidebar("menu")}
-                className="absolute start-2 top-2 z-20 size-11 rounded-full text-[#49352d] hover:bg-white/30 hover:text-[#49352d]"
+                className="absolute start-2 top-2 z-20 size-11 rounded-md bg-white text-[#49352d] hover:bg-stone-50 hover:text-[#49352d] aria-expanded:bg-white dark:hover:bg-stone-50"
               />
 
               {children}

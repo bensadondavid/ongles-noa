@@ -1,3 +1,8 @@
+import {
+  bookingDays,
+  paymentStatus,
+  receiptDays,
+} from "../app/dashboard/revenue/presentation.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -125,4 +130,39 @@ test("booking payment methods support both pending and collected payments", () =
       assert.equal(saved.paidOn, paidOn);
     }
   }
+});
+
+test("journal labels distinguish forecasts from unreviewed past visits", () => {
+  assert.equal(paymentStatus(false, false, false), "À venir");
+  assert.equal(paymentStatus(false, false, true), "À venir");
+  assert.equal(paymentStatus(false, true, false), "À vérifier");
+  assert.equal(paymentStatus(false, true, true), "En attente");
+  assert.equal(paymentStatus(true, false, true), "Encaissé");
+});
+
+test("journal search runs before pagination and preserves appointment order", () => {
+  const entries = [
+    { date: "2026-12-03", customerName: "Léa" },
+    { date: "2026-12-02", customerName: "Sarah A" },
+    { date: "2026-12-02", customerName: "Sarah B" },
+    { date: "2026-12-01", customerName: "Sarah C" },
+  ];
+  assert.deepEqual(bookingDays(entries, " SARAH ", 2), {
+    count: 3,
+    groups: [["2026-12-02", entries.slice(1, 3)]],
+  });
+  assert.equal(bookingDays(entries, "", 20).groups.length, 3);
+});
+
+test("receipt totals follow payment dates even for earlier appointments", () => {
+  const receipts = [
+    { date: "2027-01-02", appointmentDate: "2026-12-31", amountMinor: 12050 },
+    { date: "2027-01-02", appointmentDate: "2027-01-02", amountMinor: 10000 },
+    { date: "2027-01-01", appointmentDate: "2026-12-31", amountMinor: 2000 },
+  ];
+  assert.deepEqual(receiptDays(receipts), [
+    { date: "2027-01-02", total: 22050, receipts: receipts.slice(0, 2) },
+    { date: "2027-01-01", total: 2000, receipts: receipts.slice(2) },
+  ]);
+  assert.deepEqual(receiptDays([]), []);
 });

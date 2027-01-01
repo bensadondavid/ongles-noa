@@ -1,8 +1,16 @@
+import { DashboardPage } from "@/components/pages/DashboardPage";
+import { VisitStatus } from "./visit-status";
 import { ClientHistory } from "./client-history";
 import { verifAdmin } from "@/lib/auth/verif-admin";
 import { prisma } from "@/lib/data/prisma";
 import { getAppointmentDisplayStatus } from "@/lib/booking/appointment-display-status";
-import { ChevronDown } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Search,
+  CalendarPlus,
+  MessageCircle,
+} from "lucide-react";
 import Link from "next/link";
 
 const registrationDateFormatter = new Intl.DateTimeFormat("fr-FR", {
@@ -27,6 +35,9 @@ export default async function Users({
     typeof client === "string" && client.length <= 128 ? client : undefined;
   const query =
     typeof rawQuery === "string" ? rawQuery.trim().slice(0, 120) : "";
+  const listHref = query
+    ? `/dashboard/users?q=${encodeURIComponent(query)}`
+    : "/dashboard/users";
   const now = new Date();
 
   const users = await prisma.user.findMany({
@@ -59,84 +70,132 @@ export default async function Users({
   });
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pt-15 pb-10">
+    <DashboardPage
+      title="Clientes"
+      description={
+        clientId
+          ? "Fiche complète"
+          : query
+            ? `${users.length} résultat${users.length > 1 ? "s" : ""}`
+            : `${users.length} cliente${users.length > 1 ? "s" : ""} · Inscriptions récentes en premier`
+      }
+    >
+      {clientId && (
+        <Link
+          href={listHref}
+          prefetch={false}
+          className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#604439] hover:bg-[#f3ebe4]"
+        >
+          <ArrowLeft size={18} aria-hidden />
+          {query ? "Retour aux résultats" : "Retour aux clientes"}
+        </Link>
+      )}
       <form
         action="/dashboard/users"
         method="get"
         role="search"
-        className="mb-5 rounded-2xl bg-border/40 p-4 text-white"
+        className="mb-5 flex flex-wrap items-center gap-2"
       >
-        <label
-          htmlFor="client-search"
-          className="mb-2 block text-sm font-semibold"
-        >
-          Rechercher une cliente
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex min-w-0 flex-1 basis-60 items-center rounded-xl border border-[#dfd4cc] bg-white pl-3 focus-within:ring-2 focus-within:ring-[#806356]">
           <input
-            id="client-search"
+            aria-label="Rechercher une cliente"
+            key={query}
             name="q"
             type="search"
             maxLength={120}
             defaultValue={query}
             placeholder="Nom, e-mail ou téléphone"
-            className="min-w-0 flex-1 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-white placeholder:text-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="min-h-12 min-w-0 flex-1 outline-none placeholder:text-[#82695c]"
           />
           <button
             type="submit"
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-stone-700 hover:bg-white/85"
+            aria-label="Rechercher"
+            className="m-1 grid size-11 shrink-0 place-items-center rounded-lg bg-[#604439] text-white hover:bg-[#483128]"
           >
-            Rechercher
+            <Search size={19} />
           </button>
-          {(query || clientId) && (
-            <Link
-              href="/dashboard/users"
-              className="rounded-lg border border-white/30 px-4 py-2 text-center font-semibold text-white hover:bg-white/10"
-            >
-              Effacer
-            </Link>
-          )}
         </div>
+        {query && (
+          <Link
+            href="/dashboard/users"
+            className="px-2 py-3 text-sm font-medium underline underline-offset-4"
+          >
+            {clientId ? "Toutes les clientes" : "Effacer"}
+          </Link>
+        )}
       </form>
       {users.length === 0 ? (
-        <p className="text-white/80">
+        <p className="text-[#74594d]">
           {query
             ? "Aucune cliente trouvée pour cette recherche."
             : "Aucune cliente inscrite."}
         </p>
       ) : (
-        <ol className="flex flex-col items-center gap-3">
-          {users.map((user, index) => (
+        <ol className="divide-y divide-[#eee6e0] rounded-2xl bg-white">
+          {users.map((user) => (
             <li
-              key={user.id}
-              className="w-full max-w-4xl wrap-anywhere rounded-2xl bg-border/40 text-white"
+              key={`${clientId ? "profile" : "list"}-${user.id}`}
+              className="wrap-anywhere"
             >
               <details
-                className="group"
+                className="group open:bg-[#fffdfb] rounded-2xl"
                 open={clientId === user.id || undefined}
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 font-bold outline-none focus-visible:ring-2 focus-visible:ring-white [&::-webkit-details-marker]:hidden">
-                  <span>
-                    {index + 1}. {user.name}
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-4 hover:bg-[#f7f1ec] focus-visible:ring-2 sm:px-5 [&::-webkit-details-marker]:hidden">
+                  {!clientId && (
+                    <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-[#f2e8df] text-[#604439] group-open:flex">
+                      <ArrowLeft size={19} aria-hidden />
+                      <span className="sr-only">Replier la fiche de </span>
+                    </span>
+                  )}
+                  <span
+                    aria-hidden
+                    className={`${clientId ? "" : "group-open:hidden"} grid size-10 shrink-0 place-items-center rounded-full bg-[#f2e8df] text-sm font-semibold text-[#604439]`}
+                  >
+                    {user.name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part.charAt(0))
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong dir="auto" className="block text-sm sm:text-base">
+                      {user.name}
+                    </strong>
+                    <span className="mt-0.5 block truncate text-xs text-[#74594d] group-open:hidden sm:text-sm">
+                      {user.phone || user.email}
+                    </span>
+                  </span>
+                  <span className="hidden text-xs text-[#74594d] md:block">
+                    Inscrite le{" "}
+                    {registrationDateFormatter.format(user.createdAt)}
                   </span>
                   <ChevronDown
                     className="size-5 shrink-0 transition-transform group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="border-t border-white/20 px-4 pb-4 pt-3">
+                <div className="border-t border-[#eee6e0] px-4 pb-5 pt-4 text-sm leading-6 sm:px-5">
                   <p>{user.email}</p>
                   {user.phone && <p>{user.phone}</p>}
-                  <p>
-                    Inscrit le{" "}
+                  <p className="md:hidden">
+                    Inscrite le{" "}
                     {registrationDateFormatter.format(user.createdAt)}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {!clientId && (
                       <Link
                         prefetch={false}
-                        className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-stone-700"
-                        href={`/dashboard/users?client=${encodeURIComponent(user.id)}`}
+                        className="inline-flex min-h-11 items-center rounded-xl bg-[#f3ebe4] px-3 text-sm font-semibold"
+                        href={{
+                          pathname: "/dashboard/users",
+                          query: {
+                            client: user.id,
+                            ...(query ? { q: query } : {}),
+                          },
+                        }}
                       >
                         Fiche complète
                       </Link>
@@ -144,31 +203,32 @@ export default async function Users({
                     {user.phone && (
                       <Link
                         prefetch={false}
-                        className="rounded-lg border border-white/50 px-3 py-2 text-sm font-semibold"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-50 px-3 text-sm font-semibold text-emerald-800"
                         href={`/dashboard/messages?client=${encodeURIComponent(user.id)}`}
                       >
-                        WhatsApp
+                        <MessageCircle size={16} /> WhatsApp
                       </Link>
                     )}
                     <Link
                       prefetch={false}
                       href={`/dashboard?clientId=${encodeURIComponent(user.id)}`}
-                      className="inline-flex max-w-full rounded-lg text-center bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-white/85"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#604439] px-3 text-sm font-semibold text-white"
                     >
-                      Prendre un RDV pour cette cliente
+                      <CalendarPlus size={16} />
+                      Prendre un RDV
                     </Link>
                   </div>
                   {clientId ? (
                     <ClientHistory userId={user.id} now={now} />
                   ) : (
-                    <div className="mt-3 border-t border-white/20 pt-3">
+                    <div className="mt-3 border-t border-[#eee6e0] pt-3">
                       <p className="font-semibold">2 derniers rendez-vous</p>
                       {user.appointments.length === 0 ? (
-                        <p className="text-sm text-white/70">
+                        <p className="text-sm text-[#74594d]">
                           Aucun rendez-vous.
                         </p>
                       ) : (
-                        <ul className="mt-1 space-y-1 text-sm">
+                        <ul className="mt-2 space-y-2 text-sm">
                           {user.appointments.map((appointment) => {
                             const displayStatus = getAppointmentDisplayStatus(
                               appointment.status,
@@ -179,18 +239,14 @@ export default async function Users({
                             return (
                               <li
                                 key={appointment.id}
-                                className="flex flex-wrap items-center gap-2"
+                                className="flex flex-wrap items-center justify-between gap-2"
                               >
                                 <span>
                                   {appointmentDateFormatter.format(
                                     appointment.startsAt,
                                   )}
                                 </span>
-                                <span
-                                  className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${displayStatus.color}`}
-                                >
-                                  {displayStatus.label}
-                                </span>
+                                <VisitStatus status={displayStatus} />
                               </li>
                             );
                           })}
@@ -204,6 +260,6 @@ export default async function Users({
           ))}
         </ol>
       )}
-    </div>
+    </DashboardPage>
   );
 }

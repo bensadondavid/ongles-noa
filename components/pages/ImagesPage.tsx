@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trash2, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
+import { DashboardPage } from "./DashboardPage";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -24,7 +25,10 @@ export default function ImagesPage() {
   const [uploading, setUploading] = useState(false);
   const [imageToDelete, setImageToDelete] = useState<ImageItem | null>(null);
 
-  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  const previews = useMemo(
+    () => files.map((f) => URL.createObjectURL(f)),
+    [files],
+  );
 
   useEffect(() => {
     const fetchImages = async () => {
@@ -70,7 +74,9 @@ export default function ImagesPage() {
       }
       setImages((prev) => [...data.images, ...prev]);
       setFiles([]);
-      toast.success(data.images.length > 1 ? "Images ajoutées" : "Image ajoutée");
+      toast.success(
+        data.images.length > 1 ? "Images ajoutées" : "Image ajoutée",
+      );
     } catch {
       toast.error("Erreur lors de l'ajout");
     } finally {
@@ -92,84 +98,146 @@ export default function ImagesPage() {
   };
 
   return (
-    <div className="pt-15 w-full flex flex-col items-center gap-6 px-4 pb-10">
-      <h1 className="text-xl font-primary text-white">Ajouter une image</h1>
-
-      <div className="flex flex-col items-center gap-3">
-        <label className="flex h-40 w-55 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/40 bg-border/40 text-white/70 hover:bg-border/60 overflow-hidden">
-          {previews.length > 0 ? (
-            <div className="grid h-full w-full grid-cols-2 gap-0.5">
-              {previews.slice(0, 4).map((url) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={url} src={url} alt="Aperçu" className="h-full w-full object-cover" />
-              ))}
-            </div>
-          ) : (
-            <>
-              <ImagePlus className="size-6" />
-              <span className="text-sm">Choisir des images</span>
-            </>
-          )}
+    <DashboardPage
+      title="Galerie"
+      description="Les photos publiées sont visibles sur le site."
+    >
+      <section className="rounded-2xl bg-white p-3 sm:p-5">
+        <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#bca493] bg-[#fcf9f6] p-4 text-center hover:bg-[#f6eee8] focus-within:ring-2 focus-within:ring-[#604439]">
+          <ImagePlus size={24} aria-hidden className="text-[#604439]" />
+          <span className="text-sm font-semibold">
+            {files.length ? "Changer la sélection" : "Choisir des photos"}
+          </span>
+          <span className="text-xs leading-5 text-[#74594d]">
+            JPEG, PNG, WebP ou AVIF · 8 Mo par photo
+          </span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
             multiple
+            disabled={uploading}
             onChange={handleFileChange}
-            className="hidden"
+            onClick={(e) => {
+              e.currentTarget.value = "";
+            }}
+            className="sr-only"
           />
         </label>
-
         {files.length > 0 && (
-          <p className="text-sm text-white/70">
-            {files.length} image{files.length > 1 ? "s" : ""} sélectionnée{files.length > 1 ? "s" : ""}
-          </p>
+          <>
+            <h2 className="mt-4 text-sm font-semibold">
+              Sélection à publier ({files.length})
+            </h2>
+            <ul className="my-3 flex gap-2 overflow-x-auto pb-2">
+              {previews.map((url, i) => (
+                <li
+                  key={url}
+                  className="size-24 shrink-0 overflow-hidden rounded-xl"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={files[i].name}
+                    className="size-full object-cover"
+                  />
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="ghost"
+                className="min-h-11 rounded-xl"
+                onClick={() => setFiles([])}
+                disabled={uploading}
+              >
+                Annuler
+              </Button>
+              <Button
+                className="min-h-11 flex-1 rounded-xl bg-[#604439] px-5 text-white hover:bg-[#49352d] sm:flex-none"
+                onClick={uploadImage}
+                disabled={uploading}
+              >
+                {uploading
+                  ? "Envoi en cours…"
+                  : files.length === 1
+                    ? "Publier la photo"
+                    : "Publier les photos"}
+              </Button>
+            </div>
+          </>
         )}
-
-        <Button onClick={uploadImage} disabled={files.length === 0 || uploading}>
-          {uploading ? "Envoi en cours..." : "Envoyer"}
-        </Button>
-      </div>
-
-      <div className="w-full max-w-4xl">
+      </section>
+      <section className="mt-7">
+        <h2 className="mb-3 text-lg font-semibold">
+          Photos publiées{" "}
+          {!loading && (
+            <span className="ml-1 text-sm font-medium text-[#74594d]">
+              {images.length}
+            </span>
+          )}
+        </h2>
         {loading ? (
-          <p className="text-center text-sm text-white/60">Chargement...</p>
-        ) : images.length === 0 ? (
-          <p className="text-center text-sm text-white/60">Aucune image pour le moment.</p>
+          <p role="status" className="text-sm text-[#74594d]">
+            Chargement…
+          </p>
+        ) : !images.length ? (
+          <p className="rounded-2xl bg-white p-6 text-center text-sm text-[#74594d]">
+            Aucune photo publiée.
+          </p>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
             {images.map((image) => (
-              <li key={image.id} className="group relative aspect-square overflow-hidden rounded-xl bg-border/40">
+              <li
+                key={image.id}
+                className="relative aspect-square overflow-hidden rounded-2xl bg-[#efe6df]"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={image.name} className="h-full w-full object-cover" />
+                <img
+                  loading="lazy"
+                  src={image.url}
+                  alt={image.name}
+                  className="size-full object-cover"
+                />
                 <button
                   onClick={() => setImageToDelete(image)}
-                  aria-label="Supprimer l'image"
-                  className="absolute top-2 right-2 rounded-full bg-black/60 p-1.5 text-white"
+                  aria-label={`Supprimer la photo ${image.name}`}
+                  className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-xl bg-white/95 text-[#604439] shadow-sm hover:text-red-800 focus-visible:ring-2"
                 >
-                  <Trash2 color="white" className="size-4" />
+                  <Trash2 size={17} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-      </div>
-
+      </section>
       <AlertDialog
         open={imageToDelete !== null}
         onOpenChange={(open) => {
           if (!open) setImageToDelete(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#faf7f4] font-sans text-[#392c27]">
           <AlertDialogHeader>
-            <AlertDialogTitle>Supprimer l&apos;image</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est irréversible. L&apos;image sera définitivement supprimée.
+            <AlertDialogTitle>Supprimer cette photo ?</AlertDialogTitle>
+            <AlertDialogDescription className="text-[#74594d]">
+              Cette action est irréversible. L&apos;image sera définitivement
+              supprimée.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {imageToDelete && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageToDelete.url}
+              alt={imageToDelete.name}
+              className="mx-auto max-h-[35dvh] rounded-xl object-contain"
+            />
+          )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel className="min-h-11 rounded-xl bg-white">
+              Annuler
+            </AlertDialogCancel>
             <AlertDialogAction
+              className="min-h-11 rounded-xl bg-red-800 text-white hover:bg-red-900"
               onClick={() => {
                 if (imageToDelete) deleteImage(imageToDelete.id);
                 setImageToDelete(null);
@@ -180,6 +248,6 @@ export default function ImagesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </DashboardPage>
   );
 }

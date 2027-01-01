@@ -99,7 +99,7 @@ export function DashboardMenuTrigger({ unread }: { unread: number }) {
       }
       aria-expanded={expanded}
       onClick={toggleSidebar}
-      className="absolute top-2 left-2 z-20 grid size-11 place-items-center rounded-full text-[#49352d] hover:bg-white/30 focus-visible:outline-2"
+      className="absolute top-2 left-2 z-20 grid size-11 place-items-center rounded-md bg-white text-[#49352d] hover:bg-stone-50 focus-visible:outline-2"
     >
       <Menu aria-hidden className="size-6" strokeWidth={1.6} />
       {!expanded && unread > 0 && (

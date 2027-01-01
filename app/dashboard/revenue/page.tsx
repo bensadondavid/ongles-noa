@@ -11,12 +11,13 @@ import { prisma } from "@/lib/data/prisma";
 import { money } from "@/lib/booking/revenue";
 import { summarize } from "@/lib/accounting/ledger";
 import { Journal, type JournalEntry } from "./journal";
-import { DayBookings, DayPicker } from "./day-bookings";
+import { paymentStatus } from "./presentation";
+import { DayPicker } from "./day-bookings";
 import { RevenueChart } from "./revenue-chart";
 
 const zone = "Asia/Jerusalem";
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
-const panel = "rounded-2xl border border-[#cdbcb0] bg-[#f8f3ef] p-4";
+
 const base = "/dashboard/revenue";
 
 export default async function RevenuePage({
@@ -74,7 +75,7 @@ export default async function RevenuePage({
             startsAt: { gte: start.toJSDate(), lt: end.toJSDate() },
             status: "CONFIRMED",
           },
-          ...(!daily ? [{ accounting: { paidOn: dates } }] : []),
+          { accounting: { paidOn: dates } },
         ],
       },
       orderBy: { startsAt: daily ? "asc" : "desc" },
@@ -90,38 +91,34 @@ export default async function RevenuePage({
         accounting: true,
       },
     }),
-    daily
-      ? []
-      : prisma.appointmentAccounting.findMany({
-          where: { paidOn: dates },
-          orderBy: { paidOn: "desc" },
-          select: {
-            id: true,
-            appointmentId: true,
-            paidOn: true,
-            method: true,
-            amountMinor: true,
-            services: true,
-            options: true,
-            appointment: { select: { customerName: true, startsAt: true } },
-          },
-        }),
-    daily
-      ? []
-      : prisma.expense.findMany({
-          select: {
-            id: true,
-            spentOn: true,
-            version: true,
-            category: true,
-            description: true,
-            amountMinor: true,
-            method: true,
-            voided: true,
-          },
-          where: { spentOn: dates },
-          orderBy: { spentOn: "desc" },
-        }),
+    prisma.appointmentAccounting.findMany({
+      where: { paidOn: dates },
+      orderBy: { paidOn: "desc" },
+      select: {
+        id: true,
+        appointmentId: true,
+        paidOn: true,
+        method: true,
+        amountMinor: true,
+        services: true,
+        options: true,
+        appointment: { select: { customerName: true, startsAt: true } },
+      },
+    }),
+    prisma.expense.findMany({
+      select: {
+        id: true,
+        spentOn: true,
+        version: true,
+        category: true,
+        description: true,
+        amountMinor: true,
+        method: true,
+        voided: true,
+      },
+      where: { spentOn: dates },
+      orderBy: { spentOn: "desc" },
+    }),
     prisma.prestations.findMany({
       select: { name: true, price: true, isActive: true },
       orderBy: { name: "asc" },
@@ -198,13 +195,7 @@ export default async function RevenuePage({
     const amountMinor = record?.amountMinor ?? Math.round(price.amount * 100);
     const past = a.endsAt <= now.toJSDate();
     const paidOn = record?.paidOn ? isoDay(record.paidOn) : null;
-    const status = paidOn
-      ? "Encaissé"
-      : !record
-        ? "À vérifier"
-        : past
-          ? "En attente"
-          : "À venir";
+    const status = paymentStatus(!!paidOn, past, !!record);
     entries.push({
       id: a.id,
       date: local.toISODate()!,
@@ -219,7 +210,12 @@ export default async function RevenuePage({
       options: record
         ? frenchNames(record.options, "options")
         : itemNames(a.appointmentOption, "options"),
-      status: a.status === "NO_SHOW" ? "Absence · " + status : a.status === "CANCELLED" ? "RDV annulé · " + status : status,
+      status:
+        a.status === "NO_SHOW"
+          ? "Absence · " + status
+          : a.status === "CANCELLED"
+            ? "RDV annulé · " + status
+            : status,
       accounting: record
         ? {
             amountMinor,
@@ -270,13 +266,29 @@ export default async function RevenuePage({
   };
   const total = periods.reduce((sum, p) => sum + p.completed + p.planned, 0);
   return (
-    <main className="min-h-full overflow-y-auto bg-background px-3 py-16 font-sans text-[#392c27] sm:px-8">
+    <main className="min-h-full overflow-y-auto bg-[#faf7f4] px-3 py-16 font-sans text-[#392c27] sm:px-8">
       <div className="mx-auto max-w-3xl">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-3xl font-bold">Compta</h1>
+        <Journal
+          key={period}
+          entries={entries}
+          receipts={receipts}
+          expenses={expenses}
+          catalog={catalog}
+          period={period}
+          clients={[...clients.values()]
+            .sort((a, b) => b.amount - a.amount)
+            .map((c) => ({
+              ...c,
+              items: [...c.items]
+                .map(([name, count]) =>
+                  count > 1 ? name + " × " + count : name,
+                )
+                .join(", "),
+            }))}
+        >
           <nav
             aria-label="Période"
-            className="grid grid-cols-3 rounded-2xl bg-[#ede4dc] p-1 text-sm font-bold"
+            className="mt-5 grid grid-cols-3 rounded-2xl bg-[#ede4dc] p-1 text-sm font-bold"
           >
             {(["day", "month", "year"] as const).map((mode, i) => (
               <Link
@@ -289,154 +301,112 @@ export default async function RevenuePage({
               </Link>
             ))}
           </nav>
-        </div>
-        <nav className="my-4 flex items-center justify-between rounded-2xl bg-[#f8f3ef] p-2">
-          <Link
-            href={href(start.minus({ [unit]: 1 }))}
-            aria-label="Période précédente"
-            className="p-2"
-          >
-            <ChevronLeft />
-          </Link>
-          {daily ? (
-            <DayPicker
-              key={period}
-              date={period}
-              label={start.setLocale("fr").toFormat("cccc d LLLL yyyy")}
-            />
-          ) : (
-            <b className="capitalize">
-              {start.setLocale("fr").toFormat(annual ? "yyyy" : "LLLL yyyy")}
-            </b>
-          )}
-          <Link href={href(end)} aria-label="Période suivante" className="p-2">
-            <ChevronRight />
-          </Link>
-        </nav>
-        <section className="overflow-hidden rounded-2xl bg-[#f9f4f0] shadow-sm">
-          {daily && (
-            <DayBookings key={period} entries={entries} catalog={catalog} />
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#674b40] px-4 py-5 text-white sm:px-6">
-            <span className="font-medium">
-              Estimation{" "}
-              {daily ? "de la journée" : annual ? "de l’année" : "du mois"}
-            </span>
-            <strong aria-live="polite" className="text-xl tabular-nums">
-              {money.format(total / 100)}
+          <nav className="my-2 flex items-center justify-between p-1">
+            <Link
+              href={href(start.minus({ [unit]: 1 }))}
+              aria-label="Période précédente"
+              className="p-2"
+            >
+              <ChevronLeft />
+            </Link>
+            {daily ? (
+              <DayPicker
+                key={period}
+                date={period}
+                label={start.setLocale("fr").toFormat("cccc d LLLL yyyy")}
+              />
+            ) : (
+              <b className="capitalize">
+                {start.setLocale("fr").toFormat(annual ? "yyyy" : "LLLL yyyy")}
+              </b>
+            )}
+            <Link
+              href={href(end)}
+              aria-label="Période suivante"
+              className="p-2"
+            >
+              <ChevronRight />
+            </Link>
+          </nav>
+
+          <section className="rounded-2xl bg-[#604439] p-5 text-white tabular-nums sm:p-6">
+            <p className="text-sm text-[#f1e4da]">
+              Solde {daily ? "du jour" : annual ? "de l’année" : "du mois"}
+            </p>
+            <strong className="mt-1 block text-3xl tracking-tight wrap-anywhere sm:text-4xl">
+              {money.format(balance / 100)}
             </strong>
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm text-[#f1e4da]">
+              {Object.entries({ Encaissé: received, Dépenses: spent }).map(
+                ([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd className="text-lg font-semibold text-white wrap-anywhere">
+                      {money.format(value / 100)}
+                    </dd>
+                  </div>
+                ),
+              )}
+            </dl>
+          </section>
+          {!daily && (
+            <section className="mt-6">
+              <RevenueChart
+                key={period}
+                periods={periods.map((p) => ({
+                  ...p,
+                  received: p.received / 100,
+                  completed: p.completed / 100,
+                  planned: p.planned / 100,
+                }))}
+                annual={annual}
+              />
+            </section>
+          )}
+
+          <section className="mt-5 rounded-2xl bg-white px-4 py-2 text-sm sm:px-5">
+            <dl className="divide-y divide-[#eee6e0]">
+              {Object.entries({
+                "En attente": unpaid,
+                "Passé à vérifier": estimated,
+                "À venir estimé": forecast,
+                "Estimation des RDV confirmés": total,
+              }).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex flex-wrap justify-between gap-2 py-3"
+                >
+                  <dt>{label}</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {money.format(value / 100)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
             {missing > 0 && (
-              <p className="w-full text-sm">
-                Estimation partielle · tarif à préciser
+              <p className="py-2 text-amber-900">
+                Estimation partielle · {missing} tarif(s) à préciser.
               </p>
             )}
-          </div>
-        </section>
-        {!daily && (
-          <section className={panel + " mt-4"}>
-            <RevenueChart
-              key={period}
-              periods={periods.map((p) => ({
-                ...p,
-                received: p.received / 100,
-                completed: p.completed / 100,
-                planned: p.planned / 100,
-              }))}
-              annual={annual}
-            />
-          </section>
-        )}
-        {!daily && (
-          <details key={period} className="mt-5">
-            <summary className="cursor-pointer rounded-xl bg-[#ede4dc] p-4 text-sm font-semibold">
-              Encaissements, dépenses et export
-            </summary>
-            <div className="mt-3">
-              <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-                {Object.entries({
-                  Encaissé: received,
-                  Dépenses: spent,
-                  "Solde de la période": balance,
-                  "En attente": unpaid,
-                  "Passé à vérifier": estimated,
-                  "À venir estimé": forecast,
-                }).map(([label, n]) => (
-                  <div
-                    key={label}
-                    className={
-                      label === "Encaissé"
-                        ? "rounded-2xl bg-[#63473f] p-4 text-white"
-                        : panel
-                    }
-                  >
-                    <p className="text-sm">{label}</p>
-                    <strong className="mt-1 block text-xl tabular-nums wrap-anywhere sm:text-2xl">
-                      {money.format(n / 100)}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-              <div className={panel + " mt-3 text-sm"}>
-                <p>
-                  Le solde correspond aux encaissements moins les dépenses
-                  réglées sur la période. Les rendez-vous passés sans fiche
-                  restent à vérifier. Les anciens prix manquants sont estimés au
-                  tarif actuel si disponible.
+            <details className="border-t border-[#eee6e0] text-[#74594d]">
+              <summary className="cursor-pointer py-3 font-medium">
+                Modes de paiement et calculs
+              </summary>
+              {[...byMethod].map(([name, n]) => (
+                <p key={name} className="flex justify-between pb-2">
+                  <span>{name}</span>
+                  <b>{money.format(n / 100)}</b>
                 </p>
-                {missing > 0 && (
-                  <p className="mt-2 font-bold">
-                    {missing} tarif(s) introuvable(s) exclus des estimations.
-                  </p>
-                )}
-                <div className="mt-2 flex flex-wrap gap-3">
-                  {[...byMethod].map(([name, n]) => (
-                    <b key={name}>
-                      {name} · {money.format(n / 100)}
-                    </b>
-                  ))}
-                </div>
-              </div>
-              <Journal
-                key={"journal-" + period}
-                entries={entries}
-                receipts={receipts}
-                expenses={expenses}
-                catalog={catalog}
-                period={period}
-              />
-              <details className={panel}>
-                <summary className="cursor-pointer font-bold">
-                  Total par cliente · rendez-vous confirmés ({clients.size})
-                </summary>
-                {[...clients]
-                  .sort((a, b) => b[1].amount - a[1].amount)
-                  .map(([key, c]) => (
-                    <div
-                      className="mt-3 border-t pt-3 text-sm wrap-anywhere"
-                      key={key}
-                    >
-                      <b>
-                        {c.name} · {c.count} RDV ·{" "}
-                        {money.format(c.amount / 100)}
-                      </b>
-                      <p>{c.email}</p>
-                      <p>
-                        Passés · {money.format(c.past / 100)} — À venir ·{" "}
-                        {money.format((c.amount - c.past) / 100)}
-                      </p>
-                      <p>
-                        {[...c.items]
-                          .map(([name, count]) =>
-                            count > 1 ? `${name} × ${count}` : name,
-                          )
-                          .join(", ")}
-                      </p>
-                    </div>
-                  ))}
-              </details>
-            </div>
-          </details>
-        )}
+              ))}
+              <p className="pb-3 leading-relaxed">
+                Le solde déduit les dépenses des encaissements à la date de
+                paiement. L’estimation inclut tous les rendez-vous confirmés de
+                la période, même déjà réglés. Les anciens prix manquants sont
+                estimés au tarif actuel si disponible.
+              </p>
+            </details>
+          </section>
+        </Journal>
       </div>
     </main>
   );
